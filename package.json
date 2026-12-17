@@ -1,0 +1,22 @@
+{
+  "name": "rawcore-ai",
+  "version": "2.0.0",
+  "private": true,
+  "description": "RawCore.AI - static single-page app (index.html + lib/*.js) with an optional Netlify search function.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "dompurify": "3.5.1",
+    "highlight.js": "11.9.0",
+    "jsdom": "^24.0.0",
+    "jszip": "3.10.1",
+    "katex": "0.16.9",
+    "mammoth": "1.13.1",
+    "marked": "15.0.12",
+    "xlsx": "0.18.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

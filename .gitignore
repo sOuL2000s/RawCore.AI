@@ -22,3 +22,6 @@ combined_project_files.txt
 
 # Firebase logs
 firebase-debug.log
+# generated test harness
+tests/.generated/
+node_modules/

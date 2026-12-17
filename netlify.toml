@@ -1,0 +1,24 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Optional: only needed if you want to override defaults; set secrets in the Netlify UI, not here.
+# SEARXNG_URL, TAVILY_API_KEY, BRAVE_API_KEY, SERPER_API_KEY, SEARCH_PROVIDERS, SEARCH_REQUIRE_AUTH, FIREBASE_API_KEY
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "no-cache"

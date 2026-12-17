@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // User profiles
+    match /users/{userId} {
+      // SECURITY FIX: a new account may only create a NON-admin profile.
+      // (The old rule let anyone sign up and write isAdmin: true to their own document.)
+      allow create: if isAuthenticated() && request.auth.uid == userId
+                    && request.resource.data.isAdmin == false;
+
+      allow get: if isAuthenticated() && request.auth.uid == userId;
+
+      // Users may update their own profile but never change their admin flag.
+      allow update: if isAuthenticated() && request.auth.uid == userId
+                    && request.resource.data.get('isAdmin', false) == resource.data.get('isAdmin', false);
+
+      // Admin panel: list users, promote/demote, delete.
+      allow list, update, delete: if isAdmin();
+
+      // Personal system-prompt library
+      match /prompts/{promptId} {
+        allow read, write: if isAuthenticated() && request.auth.uid == userId;
+      }
+    }
+
+    // Global settings. NOTE: every signed-in user can read settings/main, which holds the
+    // shared API keys (the app calls Gemini/Groq from the browser). Only admins can write.
+    match /settings/{document} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Chats: owner only
+    match /chats/{chatId} {
+      allow read, update, delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+
+      match /messages/{messageId} {
+        allow read, write: if isAuthenticated() &&
+          get(/databases/$(database)/documents/chats/$(chatId)).data.userId == request.auth.uid;
+      }
+    }
+
+    // Key health metrics: users report, admins read
+    match /key_metrics/{metricId} {
+      allow get, list: if isAdmin();
+      allow create, update: if isAuthenticated();
+    }
+
+    // Donated keys queue
+    match /donated_keys/{donationId} {
+      allow create: if isAuthenticated() && request.resource.data.donorUid == request.auth.uid;
+      allow read, list, delete: if isAdmin();
+    }
+  }
+}

@@ -52,17 +52,18 @@
     <meta name="apple-mobile-web-app-title" content="RawCore.AI">
     <!-- CSS: Tailwind for layout, Monospace fonts for 'Raw' look -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&family=Source+Code+Pro:wght@300;400;500&family=Roboto+Mono:wght@300;400;500&family=Courier+Prime:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         html, body { height: 100%; margin: 0; padding: 0; }
@@ -877,6 +878,26 @@
                                         <span id="numerologist-dot" class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform translate-x-1"></span>
                                     </button>
                                 </div>
+                                <div class="flex items-center justify-between p-2 hover:bg-gray-800/50 rounded transition-colors cursor-pointer" onclick="toggleWebSearch()">
+                                    <span class="text-[10px] text-cyan-300 font-bold uppercase">WEB_SEARCH</span>
+                                    <button id="websearch-toggle" class="relative inline-flex h-4 w-8 items-center rounded-full bg-gray-700 transition-colors focus:outline-none" role="switch" aria-checked="false" aria-label="Web search" onclick="event.stopPropagation(); toggleWebSearch();">
+                                        <span id="websearch-dot" class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform translate-x-1"></span>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between p-2 hover:bg-gray-800/50 rounded transition-colors cursor-pointer" onclick="toggleDeepResearch()">
+                                    <span class="text-[10px] text-cyan-300 font-bold uppercase">DEEP_RESEARCH</span>
+                                    <button id="deepresearch-toggle" class="relative inline-flex h-4 w-8 items-center rounded-full bg-gray-700 transition-colors focus:outline-none" role="switch" aria-checked="false" aria-label="Deep research" onclick="event.stopPropagation(); toggleDeepResearch();">
+                                        <span id="deepresearch-dot" class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform translate-x-1"></span>
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between p-2 gap-2">
+                                    <label for="search-backend" class="text-[10px] text-gray-400 font-bold uppercase">SEARCH_VIA</label>
+                                    <select id="search-backend" class="bg-gray-900 border border-gray-700 rounded text-[10px] text-blue-400 p-1 font-mono" onchange="setSearchBackend(this.value)">
+                                        <option value="auto">AUTO</option>
+                                        <option value="native">NATIVE_ONLY</option>
+                                        <option value="proxy">PROXY_ONLY</option>
+                                    </select>
+                                </div>
                             </div>
 
                             <div class="p-2 grid grid-cols-1 gap-1 border-t border-gray-800 bg-black/20">
@@ -1023,9 +1044,18 @@
                 <section>
                     <h3 class="text-blue-400 font-bold mb-2">03_FILE_ATTACHMENTS</h3>
                     <ul class="list-disc list-inside space-y-2 text-gray-400">
-                        <li><span class="text-white">MULTI_MODAL:</span> Upload images for visual analysis (requires vision-capable models like Gemini-1.5).</li>
-                        <li><span class="text-white">CONTEXT_FEEDING:</span> Non-image files are attached as metadata/context to help the AI understand specific project files or documents.</li>
+                        <li><span class="text-white">IMAGES:</span> Sent to vision-capable models (Gemini, and Groq vision models such as Llama 4). If your selected model cannot see images, the app switches to one that can.</li>
+                        <li><span class="text-white">DOCUMENTS:</span> PDF, DOCX, XLSX/CSV, PPTX, HTML and plain-text/code files are read in your browser and their text is given to the AI. Scanned PDFs have no text layer: attach them as images instead. Audio files are transcribed first.</li>
                         <li><span class="text-white">METHODS:</span> Use the paperclip icon, drag-and-drop directly into the chat window, or paste images from your clipboard (Ctrl+V).</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h3 class="text-blue-400 font-bold mb-2">03B_WEB_SEARCH_AND_RESEARCH</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-400">
+                        <li><span class="text-white">WEB_SEARCH:</span> Turn it on in the tools menu. The AI searches when your question needs fresh facts and cites sources as [1], [2] with a source list under the answer.</li>
+                        <li><span class="text-white">SEARCH_VIA:</span> AUTO uses the model's built-in search (Gemini grounding, Groq compound) and falls back to the site's search function. NATIVE or PROXY force one route.</li>
+                        <li><span class="text-white">DEEP_RESEARCH:</span> Plans several searches, reads the top pages, checks for gaps with one follow-up round, then writes a cited report. It is slower and uses more of the shared quota, so use it for questions that need it.</li>
                     </ul>
                 </section>
 
@@ -1496,13 +1526,19 @@
                         </select>
                         <p class="text-[8px] text-gray-600 mt-1">ROUND_ROBIN spreads load. PRIORITY ensures first keys are exhausted before using backups.</p>
                     </div>
+                    <div class="md:col-span-2 flex items-start gap-2">
+                        <input type="checkbox" id="admin-model-fallback" checked class="mt-1 accent-blue-600">
+                        <label for="admin-model-fallback" class="text-xs md:text-sm text-gray-400 uppercase">MODEL_FALLBACK
+                            <span class="block normal-case text-[9px] text-gray-600">If every key of the chosen model fails, try the next models in the list below (in order). Not used in parallel mode.</span>
+                        </label>
+                    </div>
                     <div>
                         <label for="admin-text-models" class="block text-xs md:text-sm text-gray-400 uppercase">TEXT_MODELS (provider:name)</label>
-                        <textarea id="admin-text-models" aria-label="Available Text Models (provider:name, comma separated)" class="w-full bg-gray-900 border border-gray-700 p-2 rounded mt-1 h-20 md:h-24 text-sm" placeholder="gemini:gemini-1.5-flash, groq:llama3-8b-8192"></textarea>
+                        <textarea id="admin-text-models" aria-label="Available Text Models (provider:name, comma separated)" class="w-full bg-gray-900 border border-gray-700 p-2 rounded mt-1 h-20 md:h-24 text-sm" placeholder="gemini:gemini-2.5-flash, groq:llama-3.3-70b-versatile, groq:groq/compound-mini"></textarea>
                     </div>
                     <div>
                         <label for="admin-stt-models" class="block text-xs md:text-sm text-gray-400 uppercase">STT_MODELS (provider:name)</label>
-                        <textarea id="admin-stt-models" aria-label="Available Speech-to-Text Models (provider:name, comma separated)" class="w-full bg-gray-900 border border-gray-700 p-2 rounded mt-1 h-20 md:h-24 text-sm" placeholder="groq:whisper-large-v3, gemini:speech-to-text"></textarea>
+                        <textarea id="admin-stt-models" aria-label="Available Speech-to-Text Models (provider:name, comma separated)" class="w-full bg-gray-900 border border-gray-700 p-2 rounded mt-1 h-20 md:h-24 text-sm" placeholder="groq:whisper-large-v3-turbo, gemini:gemini-2.5-flash"></textarea>
                     </div>
                 </div>
                 <button onclick="saveAdminSettings()" aria-label="Save administration settings" class="w-full bg-green-600 p-3 rounded font-bold">SAVE_CONFIG</button>
@@ -1584,29 +1620,29 @@
     <!-- PWA Service Worker Registration & Lifecycle -->
     <script>
         if ('serviceWorker' in navigator) {
+            // Reload to apply an update, but never while a response is being generated.
+            const reloadWhenIdle = () => {
+                if (window.__rcBusy) { setTimeout(reloadWhenIdle, 4000); return; }
+                window.location.reload();
+            };
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').then(registration => {
                     console.log('SW_REGISTERED');
-                    
-                    // Check for updates
                     registration.onupdatefound = () => {
                         const installingWorker = registration.installing;
+                        if (!installingWorker) return;
                         installingWorker.onstatechange = () => {
-                            if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                // New version available, reload automatically to apply
-                                window.location.reload();
-                            }
+                            if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) reloadWhenIdle();
                         };
                     };
                 }).catch(err => console.error('SW_REGISTRATION_FAILED', err));
             });
 
-            // Ensure the new service worker takes control immediately
             let refreshing = false;
             navigator.serviceWorker.addEventListener('controllerchange', () => {
                 if (refreshing) return;
                 refreshing = true;
-                window.location.reload();
+                reloadWhenIdle();
             });
         }
 
@@ -1635,6 +1671,14 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-auth.js";
+        import { createMarkdown, escapeHtml as escHtml } from "./lib/markdown.js";
+        import { buildIndex, search as bm25Search, chunkGita, chunkBook, sectionChunks, expandGitaQuery, formatGitaPassage, formatBookPassage, packPassages } from "./lib/retrieval.js";
+        import { analyze as analyzeNumerology, formatAnalysis as formatNumerology, numbersToQueryWords } from "./lib/numerology.js";
+        import { classifyError, worthTryingNextKey, worthRetrySameKey, supportsVision, supportsNativeSearch, buildModelChain, startKeyIndex, parseModel } from "./lib/failover.js";
+        import { redactPayload } from "./lib/payload.js";
+        import { callProxy, ProxyError, hostOf, dedupeSources, mergeResults, buildPlannerPrompt, parsePlan, formatWebContext, searchSystemNote, extractGeminiGrounding, applyGroundingCitations, collectGroqSources, buildSourcesBlock, linkifyCitations } from "./lib/search.js";
+        import { runDeepResearch, formatResearchDossier } from "./lib/research.js";
+        import { extractFile, loadScriptOnce } from "./lib/files.js";
         import { getFirestore, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, collection, addDoc, query, where, onSnapshot, orderBy, writeBatch, increment } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore.js";
 
         // --- FIREBASE CONFIGURATION ---
@@ -1872,6 +1916,7 @@
         let isNumerologistMode = false; // New state for AI Numerologist mode
         let bhagawanUvaachText = ""; 
         let numerologyText = ""; // To store numerology knowledge
+        let gitaIndex = null, bookIndex = null, bookChunks = []; // BM25 indexes built from the knowledge files
         let currentAbortController = null;
         let isSelectionMode = false;
         let showArchived = false;
@@ -2003,7 +2048,7 @@
                 btn.classList.toggle('border-yellow-500/50', isFull);
             }
             window.showToast(isFull ? "FOCUS_MODE_ENABLED" : "FOCUS_MODE_DISABLED", "info");
-            window.updateMinimap();
+            updateMinimap();
         };
 
         window.toggleSidebar = () => {
@@ -2319,9 +2364,9 @@
                     html += `
                         <div class="border border-gray-800 p-2 rounded bg-black/40 flex flex-col gap-1 hover:border-gray-700 transition-colors">
                             <div class="flex justify-between items-center">
-                                <span class="font-bold ${m.provider === 'groq' ? 'text-orange-400' : 'text-blue-400'}">${m.provider.toUpperCase()} // ${m.keySnippet}</span>
+                                <span class="font-bold ${m.provider === 'groq' ? 'text-orange-400' : 'text-blue-400'}">${escHtml(String(m.provider || '').toUpperCase())} // ${escHtml(m.keySnippet)}</span>
                                 <span class="px-1 py-0.5 rounded ${isErr ? 'bg-red-900/30 text-red-400' : 'bg-green-900/30 text-green-400'} text-[7px] font-bold">
-                                    ${m.status}
+                                    ${escHtml(m.status)}
                                 </span>
                             </div>
                             <div class="grid grid-cols-2 gap-x-2 text-[8px] text-gray-500 uppercase">
@@ -2330,7 +2375,7 @@
                                 <div class="col-span-2">TOKENS: <span class="text-blue-400 font-bold">${(m.totalTokens || 0).toLocaleString()}</span></div>
                                 <div class="col-span-2 mt-1 truncate border-t border-gray-800/50 pt-1">
                                     LAST: <span class="text-gray-400">${lastTime}</span> 
-                                    ${m.lastError ? `<span class="text-red-900 ml-1">>> ${m.lastError}</span>` : ''}
+                                    ${m.lastError ? `<span class="text-red-900 ml-1">>> ${escHtml(m.lastError)}</span>` : ''}
                                 </div>
                             </div>
                         </div>
@@ -2381,120 +2426,21 @@
             window.showToast("KEY_VALIDATION_COMPLETE", "success");
         };
 
-        // --- MARKED CUSTOMIZATION ---
-        const renderer = new marked.Renderer();
-        
-        // Disable rendering of raw HTML tags to prevent DOM injection
-        renderer.html = function(token) {
-            const text = typeof token === 'string' ? token : (token.text || "");
-            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        };
+        // --- MARKDOWN (sanitized — see lib/markdown.js) ---
+        const { renderMarkdown } = createMarkdown({ marked, DOMPurify: window.DOMPurify, hljs, katex });
+        window.renderMarkdown = renderMarkdown;
+        mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'strict', fontFamily: 'Fira Code' });
 
-        renderer.heading = function(token) {
-            const text = typeof token === 'object' ? token.text : token;
-            const level = typeof token === 'object' ? token.depth : 1;
-            const id = 'heading-' + Math.random().toString(36).substr(2, 5);
-            return `<h${level} id="${id}" class="font-bold my-2 text-blue-400/90">${text}</h${level}>`;
-        };
-
-        renderer.code = function(token, lang, escaped) {
-            const codeContent = typeof token === 'object' ? token.text : token;
-            const language = typeof token === 'object' ? (token.lang || 'plaintext') : (lang || 'plaintext');
-            
-            if (language === 'mermaid') {
-                return `<div class="mermaid flex justify-center bg-gray-900/30 p-4 rounded-lg my-4 overflow-x-auto border border-gray-800 shadow-inner">${codeContent}</div>`;
+        // One delegated handler for the buttons inside rendered code blocks (no inline onclick: DOMPurify strips those).
+        document.addEventListener('click', (e) => {
+            const el = e.target && e.target.closest ? e.target.closest('[data-rc-action]') : null;
+            if (!el) return;
+            const id = el.dataset.rcId;
+            switch (el.dataset.rcAction) {
+                case 'copy-code': window.copyToClipboard(id); break;
+                case 'download-code': window.downloadCodeBlock(id, el.dataset.rcLang || 'txt'); break;
+                case 'toggle-code': window.toggleCodeBlock(id); break;
             }
-
-            let highlightedCode;
-            try {
-                if (language && hljs.getLanguage(language)) {
-                    highlightedCode = hljs.highlight(codeContent, { language }).value;
-                } else {
-                    highlightedCode = hljs.highlightAuto(codeContent).value;
-                }
-            } catch (__) {
-                highlightedCode = (codeContent || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-            }
-            
-            const id = 'code-' + Math.random().toString(36).substr(2, 9);
-            const lineCount = codeContent.split('\n').length;
-            const isLong = lineCount > 15 || codeContent.length > 800;
-            const containerId = 'container-' + id;
-
-            return `<div id="${containerId}" class="code-block-container flex flex-col max-w-full overflow-hidden my-4 border border-gray-800 rounded-lg group ${isLong ? 'collapsed' : ''}">
-                <div class="flex items-center justify-between px-3 py-1.5 bg-gray-800/50 border-b border-gray-800">
-                    <span class="text-[9px] font-bold text-gray-500 uppercase tracking-widest">${language}</span>
-                    <div class="flex gap-2">
-                        <button onclick="window.downloadCodeBlock('${id}', '${language}')" class="text-[9px] font-bold text-gray-500 hover:text-blue-400 transition-colors uppercase" title="DOWNLOAD_FILE">DL</button>
-                        <button onclick="window.copyToClipboard('${id}')" class="text-[9px] font-bold text-gray-500 hover:text-blue-400 transition-colors uppercase" title="COPY_TO_CLIPBOARD">COPY</button>
-                    </div>
-                </div>
-                <div class="relative flex-1">
-                    <pre class="max-w-full overflow-x-auto hljs !bg-transparent !m-0 !rounded-none"><code class="language-${language}" id="${id}">${highlightedCode}</code></pre>
-                    ${isLong ? `
-                        <div class="code-expand-btn !bg-gradient-to-t !from-gray-900 !to-transparent" onclick="window.toggleCodeBlock('${containerId}')">SHOW_MORE (${lineCount}_LINES)</div>
-                        <button class="code-collapse-btn !bg-gray-800/80" onclick="window.toggleCodeBlock('${containerId}')">COLLAPSE</button>
-                    ` : ''}
-                </div>
-            </div>`;
-        };
-        
-        renderer.codespan = function(token) {
-            const text = typeof token === 'string' ? token : (token.text || "");
-            return `<code class="bg-gray-800 px-1 rounded break-all whitespace-pre-wrap">${text}</code>`;
-        };
-
-        // KaTeX integration for Marked
-        marked.use({
-            extensions: [
-                {
-                    name: 'blockMath',
-                    level: 'block',
-                    start(src) { return src.indexOf('$$'); },
-                    tokenizer(src) {
-                        const match = src.match(/^\$\$([\s\S]+?)\$\$/);
-                        if (match) {
-                            return { type: 'blockMath', raw: match[0], text: match[1].trim() };
-                        }
-                    },
-                    renderer(token) {
-                        try {
-                            return `<div class="katex-block my-4 overflow-x-auto w-full text-center">${katex.renderToString(token.text, { displayMode: true, throwOnError: false })}</div>`;
-                        } catch (e) { return `<p class="text-red-500">${token.raw}</p>`; }
-                    }
-                },
-                {
-                    name: 'inlineMath',
-                    level: 'inline',
-                    start(src) { return src.indexOf('$'); },
-                    tokenizer(src) {
-                        const match = src.match(/^\$([^$\n]+?)\$/);
-                        if (match) {
-                            return { type: 'inlineMath', raw: match[0], text: match[1].trim() };
-                        }
-                    },
-                    renderer(token) {
-                        try {
-                            return katex.renderToString(token.text, { displayMode: false, throwOnError: false });
-                        } catch (e) { return token.raw; }
-                    }
-                }
-            ]
-        });
-
-        mermaid.initialize({ 
-            startOnLoad: false, 
-            theme: 'dark',
-            securityLevel: 'loose',
-            fontFamily: 'Fira Code'
-        });
-
-        marked.setOptions({ 
-            renderer: renderer,
-            breaks: true,
-            gfm: true,
-            headerIds: false,
-            mangle: false
         });
 
         window.showLoading = (msg = "AI_PROCESSING...") => {
@@ -2626,7 +2572,7 @@
             
             const toast = document.createElement('div');
             toast.className = `toast toast-${type} pointer-events-auto`;
-            toast.innerHTML = `<span>${msg}</span>`;
+            toast.innerHTML = `<span>${escHtml(msg)}</span>`;
             
             container.appendChild(toast);
             
@@ -2677,7 +2623,7 @@
                 container.classList.toggle('collapsed');
                 if (!container.classList.contains('collapsed')) {
                     // Update minimap when content expands
-                    window.updateMinimap();
+                    updateMinimap();
                 }
             }
         };
@@ -2920,7 +2866,7 @@
             const btn = document.getElementById('bhagawan-uvaach-toggle');
             const dot = document.getElementById('bhagawan-uvaach-dot');
             if (isBhagawanUvaachMode) {
-                if (!bhagawanUvaachText) {
+                if (!bhagawanUvaachText && typeof forceValue !== 'boolean') {
                     window.showToast("BHAGAWAD_GEETA_TEXT_NOT_LOADED_YET", "error");
                     isBhagawanUvaachMode = false; // Revert toggle if text not loaded
                     return;
@@ -2952,7 +2898,7 @@
             const btn = document.getElementById('numerologist-toggle');
             const dot = document.getElementById('numerologist-dot');
             if (isNumerologistMode) {
-                if (!numerologyText) {
+                if (!numerologyText && typeof forceValue !== 'boolean') {
                     window.showToast("NUMEROLOGY_TEXT_NOT_LOADED_YET", "error");
                     isNumerologistMode = false; // Revert toggle if text not loaded
                     return;
@@ -2972,6 +2918,38 @@
                 if (typeof forceValue !== 'boolean') window.showToast("AI_NUMEROLOGIST_MODE_DISABLED", "info");
             }
             if (currentUser && typeof forceValue !== 'boolean') saveUserPreference('numerologistMode', isNumerologistMode);
+        };
+
+        function paintSwitch(prefix, on) {
+            const btn = document.getElementById(prefix + '-toggle');
+            const dot = document.getElementById(prefix + '-dot');
+            if (!btn || !dot) return;
+            btn.classList.toggle('bg-blue-600', on);
+            btn.classList.toggle('bg-gray-700', !on);
+            dot.classList.toggle('translate-x-4', on);
+            dot.classList.toggle('translate-x-1', !on);
+            btn.setAttribute('aria-checked', on ? 'true' : 'false');
+        }
+
+        window.toggleWebSearch = (forceValue) => {
+            webSearchEnabled = typeof forceValue === 'boolean' ? forceValue : !webSearchEnabled;
+            paintSwitch('websearch', webSearchEnabled);
+            if (typeof forceValue !== 'boolean') window.showToast(webSearchEnabled ? "WEB_SEARCH_ENABLED" : "WEB_SEARCH_DISABLED", "info");
+            if (currentUser && typeof forceValue !== 'boolean') saveUserPreference('webSearchEnabled', webSearchEnabled);
+        };
+
+        window.toggleDeepResearch = (forceValue) => {
+            deepResearchEnabled = typeof forceValue === 'boolean' ? forceValue : !deepResearchEnabled;
+            paintSwitch('deepresearch', deepResearchEnabled);
+            if (typeof forceValue !== 'boolean') window.showToast(deepResearchEnabled ? "DEEP_RESEARCH_ENABLED // SLOWER, READS MANY PAGES" : "DEEP_RESEARCH_DISABLED", "info");
+            if (currentUser && typeof forceValue !== 'boolean') saveUserPreference('deepResearchEnabled', deepResearchEnabled);
+        };
+
+        window.setSearchBackend = (value, silent) => {
+            searchBackend = ['auto', 'native', 'proxy'].includes(value) ? value : 'auto';
+            const sel = document.getElementById('search-backend');
+            if (sel) sel.value = searchBackend;
+            if (currentUser && !silent) saveUserPreference('searchBackend', searchBackend);
         };
 
         window.resetToDefaults = async () => {
@@ -2997,6 +2975,9 @@
             window.toggleRawMode(false);
             window.toggleBhagawanUvaach(false);
             window.toggleNumerologistMode(false);
+            window.toggleWebSearch(false);
+            window.toggleDeepResearch(false);
+            window.setSearchBackend('auto', true);
 
             // Reset parameters
             modelParams = { 
@@ -3040,7 +3021,10 @@
                         'preferences.rawModeEnabled': false,
                         'preferences.streamingEnabled': true,
                         'preferences.bhagawanUvaachMode': false,
-                        'preferences.numerologistMode': false
+                        'preferences.numerologistMode': false,
+                        'preferences.webSearchEnabled': false,
+                        'preferences.deepResearchEnabled': false,
+                        'preferences.searchBackend': 'auto'
                     };
                     await updateDoc(doc(db, "users", currentUser.uid), batchUpdate);
                     userPrefs.defaultTextModel = defaultText;
@@ -3055,6 +3039,9 @@
                     userPrefs.rawModeEnabled = false;
                     userPrefs.bhagawanUvaachMode = false;
                     userPrefs.numerologistMode = false;
+                    userPrefs.webSearchEnabled = false;
+                    userPrefs.deepResearchEnabled = false;
+                    userPrefs.searchBackend = 'auto';
                     window.showToast("PREFERENCES_RESET_TO_DEFAULTS", "success");
                 } catch (e) {
                     console.error("Reset failed:", e);
@@ -3476,14 +3463,17 @@
 
                 if (geetaRes.ok) {
                     bhagawanUvaachText = await geetaRes.text();
-                    console.log("BHAGAWAD_GEETA_TEXT_LOADED_SUCCESSFULLY");
+                    gitaIndex = buildIndex(chunkGita(bhagawanUvaachText));
+                    console.log("BHAGAWAD_GEETA_INDEXED", gitaIndex.N, "verses");
                 } else {
                     console.error("FAILED_TO_LOAD_BHAGAWAD_GEETA_TEXT:", geetaRes.status, geetaRes.statusText);
                 }
 
                 if (numerologyRes.ok) {
                     numerologyText = await numerologyRes.text();
-                    console.log("NUMEROLOGY_TEXT_LOADED_SUCCESSFULLY");
+                    bookChunks = chunkBook(numerologyText);
+                    bookIndex = buildIndex(bookChunks);
+                    console.log("NUMEROLOGY_BOOK_INDEXED", bookIndex.N, "passages");
                 } else {
                     console.error("FAILED_TO_LOAD_NUMEROLOGY_TEXT:", numerologyRes.status, numerologyRes.statusText);
                 }
@@ -3510,7 +3500,8 @@
                 groqKeys: document.getElementById('admin-groq-keys').value.split(',').map(s => s.trim()).filter(Boolean),
                 textModels: document.getElementById('admin-text-models').value.split(',').map(s => s.trim()).filter(Boolean),
                 sttModels: document.getElementById('admin-stt-models').value.split(',').map(s => s.trim()).filter(Boolean),
-                rotationPolicy: document.getElementById('admin-rotation-policy').value
+                rotationPolicy: document.getElementById('admin-rotation-policy').value,
+                modelFallback: document.getElementById('admin-model-fallback').checked
             };
             await setDoc(doc(db, "settings", "main"), data);
             window.showToast("CONFIG_SAVED", "success");
@@ -3543,18 +3534,18 @@
                     <div class="flex items-center gap-3 truncate">
                         <img src="${avatarUrl}" class="w-6 h-6 rounded border border-gray-800 shrink-0" alt="" aria-hidden="true">
                         <div class="flex flex-col truncate">
-                            <span class="text-white truncate">${user.email}</span>
+                            <span class="text-white truncate">${escHtml(user.email)}</span>
                             <span class="${user.isAdmin ? 'text-yellow-500' : 'text-gray-500'} text-[9px] font-bold">
                                 ${user.isAdmin ? '[ADMIN]' : '[USER]'}
                             </span>
                         </div>
                     </div>
                     <div class="flex gap-1 shrink-0 ml-9 sm:ml-0">
-                        <button onclick="window.toggleUserAdmin('${user.id}', ${user.isAdmin})" 
+                        <button data-uid="${escHtml(user.id)}" data-admin="${user.isAdmin ? '1' : ''}" onclick="window.toggleUserAdmin(this.dataset.uid, !!this.dataset.admin)" 
                                 class="flex-1 sm:flex-none border border-blue-500/30 px-2 py-1 rounded text-[9px] hover:bg-blue-600/20 transition-colors uppercase text-center">
                             ROLE
                         </button>
-                        <button onclick="window.deleteUserProfile('${user.id}', '${user.email}')" 
+                        <button data-uid="${escHtml(user.id)}" data-email="${escHtml(user.email)}" onclick="window.deleteUserProfile(this.dataset.uid, this.dataset.email)" 
                                 class="flex-1 sm:flex-none border border-red-900/30 px-2 py-1 rounded text-[9px] text-red-500/50 hover:text-red-500 hover:bg-red-900/10 transition-colors uppercase text-center">
                             DEL
                         </button>
@@ -3565,7 +3556,7 @@
 
         window.filterUserList = () => {
             const term = document.getElementById('admin-user-search').value.toLowerCase();
-            const filtered = allUsers.filter(u => u.email.toLowerCase().includes(term));
+            const filtered = allUsers.filter(u => String(u.email || '').toLowerCase().includes(term));
             renderUserList(filtered);
         };
 
@@ -3651,12 +3642,12 @@
                     html += `
                         <div class="glass p-3 rounded border border-gray-800 flex justify-between items-center text-[10px]">
                             <div class="flex flex-col gap-1">
-                                <span class="font-bold text-blue-400">${d.provider.toUpperCase()} // ${snippet}</span>
-                                <span class="text-gray-500">FROM: ${d.donorEmail} (${new Date(d.submittedAt).toLocaleDateString()})</span>
+                                <span class="font-bold text-blue-400">${escHtml(String(d.provider || '').toUpperCase())} // ${escHtml(snippet)}</span>
+                                <span class="text-gray-500">FROM: ${escHtml(d.donorEmail)} (${new Date(d.submittedAt).toLocaleDateString()})</span>
                             </div>
                             <div class="flex gap-2">
-                                <button onclick="window.manageDonatedKey('${doc.id}', 'approve')" class="bg-green-600/20 text-green-400 border border-green-500/30 px-2 py-1 rounded font-bold hover:bg-green-600/40">APPROVE</button>
-                                <button onclick="window.manageDonatedKey('${doc.id}', 'reject')" class="bg-red-600/20 text-red-400 border border-red-500/30 px-2 py-1 rounded font-bold hover:bg-red-600/40">REJECT</button>
+                                <button data-id="${escHtml(doc.id)}" onclick="window.manageDonatedKey(this.dataset.id, 'approve')" class="bg-green-600/20 text-green-400 border border-green-500/30 px-2 py-1 rounded font-bold hover:bg-green-600/40">APPROVE</button>
+                                <button data-id="${escHtml(doc.id)}" onclick="window.manageDonatedKey(this.dataset.id, 'reject')" class="bg-red-600/20 text-red-400 border border-red-500/30 px-2 py-1 rounded font-bold hover:bg-red-600/40">REJECT</button>
                             </div>
                         </div>
                     `;
@@ -3965,10 +3956,10 @@
             const tSelect2 = document.getElementById('text-model-select-2');
             const sSelect = document.getElementById('stt-model-select');
             
-            const textOptions = config.textModels.map(m => `<option value="${m}">${m.split(':')[1] || m}</option>`).join('');
+            const textOptions = config.textModels.map(m => `<option value="${escHtml(m)}">${escHtml(m.split(':')[1] || m)}</option>`).join('');
             if (tSelect) tSelect.innerHTML = textOptions;
             if (tSelect2) tSelect2.innerHTML = textOptions;
-            if (sSelect) sSelect.innerHTML = config.sttModels.map(m => `<option value="${m}">${m.split(':')[1] || m}</option>`).join('');
+            if (sSelect) sSelect.innerHTML = config.sttModels.map(m => `<option value="${escHtml(m)}">${escHtml(m.split(':')[1] || m)}</option>`).join('');
             
             // Apply preferences
             if (userPrefs.defaultTextModel && config.textModels.includes(userPrefs.defaultTextModel)) {
@@ -4039,6 +4030,11 @@
                 window.toggleNumerologistMode(false); // Default OFF
             }
 
+            // Load web-search preferences
+            window.toggleWebSearch(userPrefs.webSearchEnabled === true);
+            window.toggleDeepResearch(userPrefs.deepResearchEnabled === true);
+            window.setSearchBackend(userPrefs.searchBackend || 'auto', true);
+
             // Load theme
             if (userPrefs.theme) {
                 applyTheme(userPrefs.theme, false);
@@ -4067,6 +4063,7 @@
             document.getElementById('admin-text-models').value = (config.textModels || []).join(',');
             document.getElementById('admin-stt-models').value = (config.sttModels || []).join(',');
             if (config.rotationPolicy) document.getElementById('admin-rotation-policy').value = config.rotationPolicy;
+            document.getElementById('admin-model-fallback').checked = config.modelFallback !== false;
         }
 
         // --- CHAT LOGIC ---
@@ -4115,37 +4112,6 @@
             } catch (e) {
                 return csvText;
             }
-        }
-
-        async function extractFileContent(file) {
-            if (file.type.startsWith('image/')) return null;
-
-            if (file.type === 'application/pdf') {
-                try {
-                    const arrayBuffer = await file.arrayBuffer();
-                    const pdfjsLib = window['pdfjs-dist/build/pdf'];
-                    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                    let fullText = "";
-                    for (let i = 1; i <= pdf.numPages; i++) {
-                        const page = await pdf.getPage(i);
-                        const textContent = await page.getTextContent();
-                        fullText += textContent.items.map(item => item.str).join(' ') + "\n";
-                    }
-                    return fullText;
-                } catch (e) {
-                    console.error("PDF extraction failed:", e);
-                    return "[ERROR_EXTRACTING_PDF_CONTENT]";
-                }
-            }
-
-            // Default to text extraction for other types (txt, csv, code, etc.)
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = () => resolve("[ERROR_READING_FILE_CONTENT]");
-                reader.readAsText(file);
-            });
         }
 
         // Auto-resize textarea logic
@@ -4226,7 +4192,7 @@ ${originalText}
 """`;
 
                 const model = document.getElementById('text-model-select').value;
-                const optimizedPrompt = await callAIWithFailover(metaPrompt, [], model, null, []);
+                const optimizedPrompt = await callAIWithFailover(metaPrompt, [], model, null, [], null, { utility: true });
 
                 if (optimizedPrompt && optimizedPrompt.trim()) {
                     window.showCustomModal({
@@ -4282,7 +4248,7 @@ ${originalText}
 
                 const model = document.getElementById('text-model-select').value;
                 // Execute grammar check without history or attachments to keep it focused
-                const correctedText = await callAIWithFailover(grammarPrompt, [], model, null, []);
+                const correctedText = await callAIWithFailover(grammarPrompt, [], model, null, [], null, { utility: true });
 
                 if (correctedText && correctedText.trim() !== originalText.trim()) {
                     window.showCustomModal({
@@ -4341,7 +4307,7 @@ TEXT:
 ${originalText}`;
 
                 const model = document.getElementById('text-model-select').value;
-                const correctedText = await callAIWithFailover(grammarPrompt, [], model, null, []);
+                const correctedText = await callAIWithFailover(grammarPrompt, [], model, null, [], null, { utility: true });
 
                 if (correctedText && correctedText.trim() !== originalText.trim()) {
                     editorEl.value = correctedText.trim();
@@ -4378,18 +4344,774 @@ ${originalText}`;
             }
         };
 
+        // ====================================================================
+        //  CHAT PIPELINE
+        //  history -> system prompt (+retrieval) -> web search -> model/key failover -> provider call
+        //  Helpers live in ./lib/*.js (unit-tested); this file only wires them to the UI and Firebase.
+        // ====================================================================
+        Object.defineProperty(window, '__rcBusy', { get: () => isGenerating, configurable: true });
+
+        const GEMINI_CHAR_BUDGET = 400000;   // ~100k tokens of history
+        const GROQ_CHAR_BUDGET = 48000;      // Groq free-tier requests are small
+        const CONTINUE_NUDGE = 'Continue exactly from where the previous message stopped. Do not restart, do not repeat, do not add preamble. If the previous message was already complete, reply with only: "Response appears complete. What would you like next?"';
+        const ERROR_BOT_RE = /^(ERROR|ERROR_ON_RESUBMIT|CONTINUE_FAILED)\b[:_ ]/;
+
+        const getAuthToken = async () => (auth.currentUser ? auth.currentUser.getIdToken() : '');
+        const currentDateString = () => new Date().toLocaleString([], { dateStyle: 'full', timeStyle: 'short' });
+        const hasKeysFor = (provider) => {
+            const k = provider === 'groq' ? config.groqKeys : config.geminiKeys;
+            return !!(k && k.length);
+        };
+
+        function friendlyError(err) {
+            let m = String((err && err.message) || err || 'UNKNOWN_ERROR');
+            const j = m.match(/HTTP_(\d{3}):\s*(\{[\s\S]*\})/);
+            if (j) {
+                try {
+                    const o = JSON.parse(j[2]);
+                    const em = o.error && (o.error.message || o.error);
+                    m = `HTTP_${j[1]}: ${typeof em === 'string' ? em : JSON.stringify(em)}`;
+                } catch (_) { /* keep raw */ }
+            }
+            return m.replace(/key=[A-Za-z0-9_\-]{10,}/g, 'key=…').replace(/(gsk_|AIza)[A-Za-z0-9_\-]{10,}/g, '$1…').slice(0, 400);
+        }
+
+        const stripThink = (s) => String(s || '').replace(/<think>[\s\S]*?(<\/think>\s*|$)/g, '');
+
+        // ---------- history ----------
+        async function loadMessageHistory(chatId = currentChatId) {
+            if (!chatId) return [];
+            const snap = await getDocs(query(collection(db, `chats/${chatId}/messages`), orderBy('timestamp', 'asc')));
+            const out = [];
+            snap.forEach((s) => {
+                const d = s.data();
+                if (d.isExcluded) return;
+                let content = String(d.content || '');
+                const isBot = d.role === 'bot';
+                if (isBot && ERROR_BOT_RE.test(content)) return;          // old chats stored failures as messages
+                if (!isBot) content = content.replace(/\n\n### FILE_VIEW:[\s\S]*$/, '');   // display-only CSV table
+                const images = Array.isArray(d.images) ? d.images : [];
+                const files = Array.isArray(d.files) ? d.files : [];
+                if (!content.trim() && !images.length && !files.length) return;
+                out.push({ id: s.id, role: isBot ? 'assistant' : 'user', content, images, files });
+            });
+            return out;
+        }
+
+        const turnSize = (t) => (t.content || '').length + (t.files || []).reduce((n, f) => n + (f.text || '').length + 40, 0);
+
+        function turnText(t) {
+            let s = t.content || '';
+            for (const f of t.files || []) s += `\n\n--- BEGIN_FILE: ${f.name} ---\n${f.text}\n--- END_FILE: ${f.name} ---`;
+            if (!s.trim() && t.role === 'user') s = (t.images && t.images.length) || (t.inline && t.inline.length) ? 'Please analyze the attached content.' : '.';
+            return s;
+        }
+
+        // Gemini and Groq both want strictly alternating roles starting with a user turn.
+        function normalizeTurns(history, prompt) {
+            const blank = (role, content) => ({ role, content, images: [], files: [], inline: [] });
+            let turns = (history || []).map((h) => ({
+                role: h.role === 'assistant' ? 'assistant' : 'user',
+                content: h.content || '', images: h.images || [], files: h.files || [], inline: h.inline || []
+            }));
+            const merged = [];
+            for (const t of turns) {
+                const last = merged[merged.length - 1];
+                if (last && last.role === t.role) {
+                    last.content = [last.content, t.content].filter(Boolean).join('\n\n');
+                    last.images = last.images.concat(t.images);
+                    last.files = last.files.concat(t.files);
+                    last.inline = last.inline.concat(t.inline);
+                } else {
+                    merged.push({ ...t, images: [...t.images], files: [...t.files], inline: [...t.inline] });
+                }
+            }
+            while (merged.length && merged[0].role === 'assistant') merged.shift();
+            if (!merged.length) merged.push(blank('user', prompt || 'Analyzing provided content...'));
+            if (merged[merged.length - 1].role === 'assistant') merged.push(blank('user', CONTINUE_NUDGE));
+            return merged;
+        }
+
+        function fitTurns(turns, budget) {
+            let out = turns.map((t) => ({ ...t }));
+            let total = out.reduce((n, t) => n + turnSize(t), 0);
+            while (out.length > 1 && total > budget) total -= turnSize(out.shift());
+            while (out.length > 1 && out[0].role === 'assistant') out.shift();
+            const last = out[out.length - 1];
+            if (turnSize(last) > budget) {
+                const keep = budget / turnSize(last);
+                last.files = (last.files || []).map((f) => ({ name: f.name, text: f.text.slice(0, Math.floor(f.text.length * keep)) + '\n[…TRUNCATED_TO_FIT_CONTEXT]' }));
+                if ((last.content || '').length > budget) last.content = last.content.slice(0, budget) + '…';
+            }
+            // Only the two most recent image-bearing turns keep their pixels.
+            let kept = 0;
+            for (let i = out.length - 1; i >= 0; i--) {
+                if (!(out[i].images && out[i].images.length)) continue;
+                if (kept++ >= 2) { out[i].content = (out[i].content || '') + `\n[${out[i].images.length} earlier image(s) omitted]`; out[i].images = []; }
+            }
+            return out;
+        }
+
+        // ---------- utility LLM call (no persona, no search, no mode prompt) ----------
+        const selectedTextModel = () => document.getElementById('text-model-select').value;
+        async function llmUtility(prompt, signal) {
+            return callAIWithFailover(prompt, [], selectedTextModel(), signal || null, [], null, { utility: true });
+        }
+
+        // ---------- summarisation (compresses older turns; cached per chat) ----------
+        let summaryCache = null;
+        async function applySummarization(history, modelValue, signal) {
+            const KEEP = 4;
+            if (!isSummarizationEnabled || history.length <= KEEP + 4) return history;
+            const cache = summaryCache && summaryCache.chatId === currentChatId ? summaryCache : null;
+            let cutIdx = cache ? history.findIndex((h) => h.id === cache.cutId) : -1;
+            const headEnd = history.length - KEEP;
+            if (!cache || cutIdx < 0 || headEnd - cutIdx >= 6) {
+                window.showLoading('SUMMARIZING_CONTEXT...');
+                const fresh = cache && cutIdx >= 0 ? history.slice(cutIdx, headEnd) : history.slice(0, headEnd);
+                const log = fresh.map((h) => `${h.role.toUpperCase()}: ${String(h.content || '').slice(0, 2000)}`).join('\n');
+                const prompt = `SUMMARIZE_CONVERSATION_HISTORY:
+${cache && cutIdx >= 0 ? `PREVIOUS_SUMMARY:\n${cache.text}\n\nNEW_MESSAGES_TO_FOLD_IN:\n` : 'CONVERSATION_LOG:\n'}${log}
+
+INSTRUCTION: Write a concise factual summary of everything above to be used as context for future prompts. Keep names, numbers, decisions, user preferences and unresolved questions. OUTPUT_ONLY_SUMMARY.`;
+                try {
+                    const text = (await callAIWithFailover(prompt, [], modelValue, signal || null, [], null, { utility: true })).trim();
+                    summaryCache = { chatId: currentChatId, cutId: history[headEnd].id, text };
+                    cutIdx = headEnd;
+                    window.showToast('CONTEXT_COMPRESSED', 'info');
+                } catch (e) {
+                    if (e && e.name === 'AbortError') throw e;
+                    console.warn('Summarization failed, using full history', e);
+                    return history;
+                }
+            }
+            return [{ id: 'summary', role: 'user', content: `[SUMMARY OF THE EARLIER CONVERSATION]\n${summaryCache.text}` }, ...history.slice(cutIdx)];
+        }
+
+        // ---------- system prompt (+ retrieval for the Gita / numerology modes) ----------
+        const GEETA_PERSONA = `You are Bhagawan, a spiritual guide answering life's problems and doubts based on the wisdom of the Bhagavad Gita.
+Below are the verses most relevant to the user's message, retrieved from the full text. Use them as your primary source: extract the underlying meaning and apply it to the user's situation instead of quoting literally.
+ALWAYS cite the specific verse(s) you draw on with chapter and verse (e.g. "Bhagavad Gita 2.47"), and only cite verses that appear below or that you are certain of.
+If the retrieved verses do not address the topic, say so and offer the closest principle from the Gita.
+Speak in a compassionate, insightful, and authoritative tone.`;
+        const NUMEROLOGY_PERSONA = `You are an AI Numerologist, a master of the science of numbers as taught in Harish Johari's "Numerology with Tantra, Ayurveda and Astrology" (Unit System: Pythagorean letter values).
+Base your analysis on the numbers COMPUTED_BY_CODE below (exact arithmetic - never recompute them) and on the retrieved passages of the book. Cite the book section you use (e.g. "The Sun and Number 1").
+If the user has not given a full date of birth (DD/MM/YYYY) and/or full name, ask for what is missing and explain how each is used.
+Stay with the provided material; if it does not cover a question, say so.`;
+
+        const recentUserTexts = (history, n = 4) => history.filter((h) => h.role === 'user').map((h) => h.content || '').slice(-n);
+
+        async function retrieveGita(userText, history, signal) {
+            let q = userText || '';
+            if (/[^\u0000-\u024F\u2000-\u206F]/.test(q)) {            // non-Latin script: rewrite as English keywords first
+                try {
+                    const kw = await llmUtility(`Rewrite this message as 6-12 English keywords describing the life situation, feeling or concept (for searching the Bhagavad Gita). Output ONLY the keywords.\n\n${q}`, signal);
+                    if (kw && kw.trim()) q = kw.trim();
+                } catch (e) { if (e && e.name === 'AbortError') throw e; }
+            }
+            if (q.split(/\s+/).length < 4) {                          // very short follow-up: borrow context from the previous question
+                const prev = recentUserTexts(history, 3).slice(0, -1).pop();
+                if (prev) q = `${prev} ${q}`;
+            }
+            const hits = bm25Search(gitaIndex, expandGitaQuery(q), 8);
+            const body = packPassages(hits.map((h) => h.chunk), formatGitaPassage, 12000);
+            return body ? `\n\n--- Retrieved Bhagavad Gita verses ---\n${body}\n--- end of retrieved verses ---` : '\n\n(No closely matching verses were retrieved for this message.)';
+        }
+
+        function retrieveNumerology(userText, history) {
+            const texts = [userText, ...recentUserTexts(history, 5).reverse()].filter(Boolean);
+            const a = analyzeNumerology(texts.join('\n'));
+            const picked = [];
+            const add = (c) => { if (c && !picked.includes(c)) picked.push(c); };
+            for (const k of ['psychic', 'destiny', 'name']) if (a[k]) sectionChunks(bookChunks, a[k].single, 2).forEach(add);
+            bm25Search(bookIndex, `${userText} ${numbersToQueryWords(a)}`, 5).forEach((h) => add(h.chunk));
+            const computed = formatNumerology(a);
+            const body = packPassages(picked, formatBookPassage, 16000);
+            return `\n\n${computed || 'No date of birth or name has been provided yet.'}\n\n--- Retrieved passages from the book ---\n${body}\n--- end of retrieved passages ---`;
+        }
+
+        async function buildSystemPrompt(userText, history, { signal, search } = {}) {
+            let sys = '';
+            if (isBhagawanUvaachMode && gitaIndex) sys = GEETA_PERSONA + await retrieveGita(userText, history, signal);
+            else if (isNumerologistMode && bookIndex) sys = NUMEROLOGY_PERSONA + retrieveNumerology(userText, history);
+            else sys = processPromptVariables(document.getElementById('active-system-prompt')?.value.trim(), userText) || '';
+            const date = currentDateString();
+            const extra = [`Current date and time: ${date}.`];
+            if (search && search.requested) extra.push('Web search is enabled for this conversation; when search material is provided, ground your answer in it and cite sources as [n].');
+            return [sys, extra.join(' ')].filter(Boolean).join('\n\n');
+        }
+
+        // ---------- web search ----------
+        let webSearchEnabled = false, deepResearchEnabled = false, searchBackend = 'auto';
+
+        function makeSearchState({ text, history, modelValue }) {
+            return {
+                requested: webSearchEnabled || deepResearchEnabled,
+                deep: deepResearchEnabled,
+                question: text, modelValue,
+                recent: history.slice(-7, -1).map((h) => `${h.role.toUpperCase()}: ${String(h.content || '').slice(0, 400)}`).join('\n'),
+                promise: null, build: null, sources: [], queries: [], mode: '', log: [], failed: false,
+                onStatus: () => {}, signal: null, nativeBroken: false, deepNative: false, warned: new Set()
+            };
+        }
+
+        const warnOnce = (S, key, msg, kind = 'info') => { if (S.warned.has(key)) return; S.warned.add(key); window.showToast(msg, kind); };
+
+        function searchWantsNative(S, model) {
+            return S.requested && !S.deep && !S.nativeBroken && searchBackend !== 'proxy' && !isJsonMode && supportsNativeSearch(model);
+        }
+
+        async function proxySearch(S, query) {
+            try {
+                const r = await callProxy('search', { query, max: 6 }, { getToken: getAuthToken, signal: S.signal });
+                return (r && r.results) || [];
+            } catch (e) {
+                if (e && (e.name === 'AbortError' || (e instanceof ProxyError && e.unavailable))) throw e;
+                console.warn('SEARCH_QUERY_FAILED', query, e && e.message);
+                return [];
+            }
+        }
+        const proxyRead = (S, url) => callProxy('read', { url, maxChars: 3500 }, { getToken: getAuthToken, signal: S.signal });
+
+        // Memoised: resolves to a (question) => promptText builder, or null when no usable web context could be built.
+        function ensureProxyContext(S) {
+            if (S.promise) return S.promise;
+            S.promise = (async () => {
+                const date = currentDateString();
+                try {
+                    if (S.deep) {
+                        const research = await runDeepResearch({
+                            question: S.question, recent: S.recent, date, signal: S.signal,
+                            llm: (p) => llmUtility(p, S.signal),
+                            search: (q) => proxySearch(S, q),
+                            read: (u) => proxyRead(S, u),
+                            onProgress: (m) => { S.log.push(m); S.onStatus(S.log.slice(-6).join('\n')); }
+                        });
+                        if (!research.sources.length) { warnOnce(S, 'none', 'RESEARCH_FOUND_NO_PAGES — answering without web sources', 'error'); S.failed = true; return null; }
+                        S.sources = research.sources.map((s) => ({ title: s.title, url: s.url }));
+                        S.queries = research.queries; S.mode = 'research';
+                        return (q) => formatResearchDossier({ question: q, date, research });
+                    }
+                    S.onStatus('PLANNING_WEB_SEARCH...');
+                    let plan;
+                    try { plan = parsePlan(await llmUtility(buildPlannerPrompt({ question: S.question, recent: S.recent, date, forceSearch: true }), S.signal), S.question, { forceSearch: false }); }
+                    catch (e) { if (e && e.name === 'AbortError') throw e; plan = { search: true, queries: [String(S.question).slice(0, 200)] }; }
+                    if (!plan.search) return null;
+                    S.onStatus(`SEARCHING: ${plan.queries.join(' | ')}`);
+                    const lists = await Promise.all(plan.queries.map((q) => proxySearch(S, q)));
+                    const merged = mergeResults(lists, { max: 8, perHost: 2 });
+                    if (!merged.length) { warnOnce(S, 'none', 'WEB_SEARCH_RETURNED_NOTHING — answering without it', 'error'); S.failed = true; return null; }
+                    S.onStatus(`READING_${Math.min(3, merged.length)}_PAGES...`);
+                    const pages = await Promise.all(merged.slice(0, 3).map((r) => proxyRead(S, r.url).catch((e) => { if (e && e.name === 'AbortError') throw e; return null; })));
+                    const full = merged.map((r, i) => ({ ...r, text: (i < 3 && pages[i] && pages[i].text) ? pages[i].text : '' }));
+                    S.sources = merged.map((r) => ({ title: r.title, url: r.url }));
+                    S.queries = plan.queries; S.mode = 'proxy';
+                    return (q) => formatWebContext({ question: q, date, sources: full, queries: plan.queries });
+                } catch (e) {
+                    if (e && e.name === 'AbortError') throw e;
+                    if (e instanceof ProxyError && e.unavailable) warnOnce(S, 'proxy', 'SEARCH_PROXY_NOT_AVAILABLE — deploy the Netlify function or use a Gemini / Groq compound model for native search', 'error');
+                    else warnOnce(S, 'fail', 'WEB_SEARCH_FAILED: ' + friendlyError(e), 'error');
+                    S.failed = true;
+                    return null;
+                }
+            })();
+            return S.promise;
+        }
+
+        // ---------- provider failover ----------
+        function statusForKind(kind) {
+            if (kind === 'rate_limit') return 'RATE_LIMIT';
+            if (kind === 'auth') return 'UNAUTHORIZED';
+            return 'ERROR';
+        }
+
+        async function runKeys(model, turns, signal, emit, opts, native, build) {
+            const { provider, name } = parseModel(model);
+            const isGroq = provider === 'groq';
+            const keys = isGroq ? config.groqKeys : config.geminiKeys;
+            if (!keys || !keys.length) throw new Error(`NO_KEYS_CONFIGURED_FOR_${provider.toUpperCase()}`);
+
+            let sendTurns = fitTurns(turns, isGroq ? GROQ_CHAR_BUDGET : GEMINI_CHAR_BUDGET);
+            if (build) {
+                const li = sendTurns.length - 1;
+                if (sendTurns[li].role === 'user') sendTurns[li] = { ...sendTurns[li], content: build(sendTurns[li].content || '') };
+            } else if (opts.ctx && opts.ctx.search && opts.ctx.search.requested && !native && opts.ctx.search.failed) {
+                const li = sendTurns.length - 1;
+                sendTurns[li] = { ...sendTurns[li], content: `[WEB_SEARCH_WAS_REQUESTED_BUT_FAILED: tell the user you could not browse and that your answer may be out of date]\n${sendTurns[li].content || ''}` };
+            }
+            const fOpts = { ...opts, nativeSearch: native, extraSystem: native && opts.ctx && opts.ctx.search && opts.ctx.search.deepNative ? 'Research mode: run several different searches, compare sources, and write a thorough structured report with an executive summary, headings, concrete figures and dates, and caveats.' : '' };
+
+            const policy = config.rotationPolicy || 'round-robin';
+            const start = startKeyIndex(policy, isGroq ? currentGroqKeyIndex : currentGeminiKeyIndex, keys.length);
+            let lastErr = null;
+            for (let i = 0; i < keys.length; i++) {
+                if (signal && signal.aborted) throw new DOMException('Aborted', 'AbortError');
+                const idx = (start + i) % keys.length;
+                const key = keys[idx];
+                for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+                    try {
+                        const text = await (isGroq ? fetchGroq : fetchGemini)(name, key, signal, sendTurns, emit, fOpts);
+                        if (isGroq) currentGroqKeyIndex = idx; else currentGeminiKeyIndex = idx;
+                        updateKeyStatus(provider, key, 'ACTIVE', null, Math.ceil((text || '').length / 4));
+                        if (build && opts.ctx) { opts.ctx.sources = opts.ctx.search.sources; opts.ctx.queries = opts.ctx.search.queries; opts.ctx.searchMode = opts.ctx.search.mode; }
+                        return text;
+                    } catch (err) {
+                        if (err && (err.name === 'AbortError' || (signal && signal.aborted))) throw err;
+                        const { kind } = classifyError(err);
+                        if (worthRetrySameKey(kind) && attempt < MAX_RETRIES) {
+                            const delay = BASE_DELAY * Math.pow(2, attempt);
+                            console.warn(`${provider} key ${idx}: ${kind}, retrying in ${delay}ms`);
+                            await sleep(delay);
+                            if (emit) emit('');
+                            continue;
+                        }
+                        lastErr = err;
+                        if (!['bad_request', 'model_unavailable', 'too_large'].includes(kind)) updateKeyStatus(provider, key, statusForKind(kind), friendlyError(err));
+                        if (!worthTryingNextKey(kind)) throw err;   // another key will not help; let the model loop move on
+                        break;
+                    }
+                }
+            }
+            throw lastErr || new Error('ALL_KEYS_FAILED');
+        }
+
+        async function callModelWithKeys(model, turns, signal, emit, opts) {
+            const ctx = opts.ctx;
+            const S = ctx && ctx.search;
+            let native = false, build = null;
+            if (S && S.requested && !opts.utility) {
+                S.signal = signal;
+                if (searchWantsNative(S, model)) native = true;
+                else if (searchBackend === 'native' && !S.deep) { warnOnce(S, 'nonative', 'THIS_MODEL_HAS_NO_NATIVE_SEARCH — pick a Gemini or Groq compound model or set SEARCH_BACKEND to AUTO'); }
+                else {
+                    build = await ensureProxyContext(S);
+                    if (!build && S.deep && searchBackend !== 'proxy' && supportsNativeSearch(model) && !isJsonMode) { native = true; S.deepNative = true; }
+                }
+            }
+            try {
+                return await runKeys(model, turns, signal, emit, opts, native, build);
+            } catch (err) {
+                if (native && classifyError(err).kind === 'bad_request' && searchBackend !== 'native') {
+                    S.nativeBroken = true;                                  // model/tool combination rejected: use the proxy instead
+                    const b = await ensureProxyContext(S);
+                    return await runKeys(model, turns, signal, emit, opts, false, b);
+                }
+                throw err;
+            }
+        }
+
+        async function callAIWithFailover(prompt, processedAttachments, modelValue, signal, history = [], onUpdate = null, opts = {}) {
+            if (!opts.ctx) opts.ctx = {};
+            const ctx = opts.ctx;
+            const turns = normalizeTurns(history, prompt);
+            const needsVision = turns.some((t) => (t.images && t.images.length) || (t.inline && t.inline.length));
+            const chain = buildModelChain(modelValue, config.textModels || [], {
+                enabled: config.modelFallback !== false && !opts.noFallback, hasKeys: hasKeysFor, needsVision, max: 4
+            });
+            if (!chain.length) throw new Error(`NO_KEYS_CONFIGURED_FOR_${parseModel(modelValue).provider.toUpperCase()}`);
+            const failures = [];
+            let lastErr = null;
+            for (const m of chain) {
+                if (signal && signal.aborted) throw new DOMException('Aborted', 'AbortError');
+                let raw = '';
+                const emit = typeof onUpdate === 'function' ? (d) => { raw = d === '' ? '' : raw + d; onUpdate(stripThink(raw)); } : null;
+                try {
+                    let text = stripThink(await callModelWithKeys(m, turns, signal, emit, opts));
+                    if (!text.trim()) throw new Error(`EMPTY_RESPONSE (finish: ${ctx.finishReason || 'unknown'})`);
+                    if (emit && text !== stripThink(raw)) onUpdate(text);   // e.g. grounding citations were inserted at the end
+                    ctx.modelUsed = m;
+                    if (m !== modelValue && !opts.utility) window.showToast(`MODEL_FALLBACK → ${m.split(':')[1] || m}`, 'info');
+                    window.__lastFinishReason = ctx.finishReason || 'STOP';
+                    return text;
+                } catch (err) {
+                    if (err && (err.name === 'AbortError' || (signal && signal.aborted))) throw err;
+                    lastErr = err;
+                    failures.push(`${m}: ${friendlyError(err)}`);
+                    console.warn('MODEL_FAILED', m, err);
+                    if (emit) onUpdate('');
+                }
+            }
+            const e = new Error(failures.length > 1 ? `ALL_MODELS_FAILED // ${failures.join(' || ')}` : friendlyError(lastErr));
+            e.cause = lastErr;
+            throw e;
+        }
+
+        // ---------- providers ----------
+        function processPromptVariables(template, input) {
+            if (!template) return null;
+            const now = new Date();
+            const vars = {
+                'INPUT': input || '',
+                'DATE': now.toLocaleDateString(),
+                'TIME': now.toLocaleTimeString(),
+                'CLIPBOARD': (clipboardHistory && clipboardHistory.length > 0) ? clipboardHistory[0].text : ''
+            };
+            let processed = template;
+            for (const [key, val] of Object.entries(vars)) processed = processed.replace(new RegExp(`{{${key}}}`, 'g'), () => val);
+            return processed;
+        }
+
+        function systemWithExtra(opts) { return [opts.system, opts.extraSystem].filter(Boolean).join('\n\n') || null; }
+
+        async function readSSE(res, onData) {
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop();
+                for (const raw of lines) {
+                    const line = raw.trim();
+                    if (!line.startsWith('data:')) continue;
+                    const payload = line.slice(5).trim();
+                    if (!payload || payload === '[DONE]') continue;
+                    let obj;
+                    try { obj = JSON.parse(payload); } catch (e) { console.warn('SSE_PARSE_ERR', e.message, payload.slice(0, 120)); continue; }
+                    onData(obj);   // errors thrown here (e.g. a safety block) must propagate
+                }
+            }
+        }
+
+        async function fetchGemini(model, key, signal, turns, emit, opts) {
+            const stream = typeof emit === 'function';
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:${stream ? 'streamGenerateContent' : 'generateContent'}?${stream ? 'alt=sse&' : ''}key=${key}`;
+            const contents = turns.map((t) => {
+                const parts = [{ text: turnText(t) }];
+                for (const im of t.images || []) parts.push({ inline_data: { mime_type: im.mime, data: im.data } });
+                for (const f of t.inline || []) parts.push({ inline_data: { mime_type: f.mime, data: f.data } });
+                return { role: t.role === 'assistant' ? 'model' : 'user', parts };
+            });
+
+            const generationConfig = {};
+            if (isJsonMode && !opts.nativeSearch && !opts.utility) generationConfig.response_mime_type = 'application/json';
+            if (!opts.utility) {
+                if (modelParams.tempEnabled) generationConfig.temperature = modelParams.temperature;
+                if (modelParams.topPEnabled) generationConfig.topP = modelParams.topP;
+                if (modelParams.topKEnabled) generationConfig.topK = modelParams.topK;
+                if (modelParams.tokensEnabled && modelParams.maxTokens > 0) generationConfig.maxOutputTokens = modelParams.maxTokens;
+                if (modelParams.stopSequencesEnabled && modelParams.stopSequences) {
+                    generationConfig.stopSequences = modelParams.stopSequences.split(',').map((s) => s.trim()).filter(Boolean);
+                }
+            }
+            const body = { contents, generationConfig };
+            const system = systemWithExtra(opts);
+            if (system && !opts.utility) body.system_instruction = { parts: [{ text: system }] };
+            if (opts.nativeSearch) body.tools = [{ google_search: {} }];
+            if (opts.ctx) opts.ctx.payload = redactPayload(body);
+
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal });
+            if (!res.ok) throw new Error(`HTTP_${res.status}: ${await res.text()}`);
+
+            let full = '', finish = null, grounding = null;
+            const take = (data) => {
+                if (data.promptFeedback && data.promptFeedback.blockReason) throw new Error(`HTTP_400: BLOCKED_BY_SAFETY ${data.promptFeedback.blockReason}`);
+                const cand = data.candidates && data.candidates[0];
+                if (!cand) return '';
+                if (cand.finishReason) finish = cand.finishReason;
+                if (cand.groundingMetadata) grounding = extractGeminiGrounding(cand);
+                const parts = (cand.content && cand.content.parts) || [];
+                return parts.filter((p) => p.text && !p.thought).map((p) => p.text).join('');
+            };
+            if (!stream) {
+                full = take(await res.json());
+            } else {
+                await readSSE(res, (data) => { const t = take(data); if (t) { full += t; emit(t); } });
+            }
+            if (finish && finish !== 'STOP' && finish !== 'MAX_TOKENS') console.warn('GEMINI_FINISH_REASON:', finish);
+            if (opts.ctx) opts.ctx.finishReason = finish || 'STOP';
+
+            if (grounding && opts.ctx) {
+                const sources = [], map = [];
+                grounding.chunks.forEach((c, i) => {
+                    if (!c || !c.url) { map[i] = null; return; }
+                    let n = sources.findIndex((s) => s.url === c.url);
+                    if (n === -1) { sources.push({ title: c.title || hostOf(c.url), url: c.url }); n = sources.length - 1; }
+                    map[i] = n + 1;
+                });
+                if (sources.length) {
+                    opts.ctx.sources = sources; opts.ctx.queries = grounding.queries || []; opts.ctx.searchMode = 'native';
+                    full = applyGroundingCitations(full, grounding.supports, map);
+                }
+            }
+            return full;
+        }
+
+        async function fetchGroq(model, key, signal, turns, emit, opts) {
+            const stream = typeof emit === 'function';
+            const vision = supportsVision(`groq:${model}`);
+            const compound = /compound/i.test(model);
+            const messages = [];
+            const system = systemWithExtra(opts);
+            if (system && !opts.utility) messages.push({ role: 'system', content: system });
+            let imgBudget = 5;
+            turns.forEach((t, i) => {
+                let text = turnText(t);
+                if (isJsonMode && !opts.utility && !compound && i === turns.length - 1 && t.role === 'user') text += '\n\nINSTRUCTION: OUTPUT_ONLY_VALID_JSON.';
+                for (const f of t.inline || []) text += `\n[ATTACHED ${f.name || 'file'} (${f.mime}) could not be read: this model cannot process it]`;
+                if (t.role === 'user' && (t.images || []).length) {
+                    if (vision) {
+                        const content = [{ type: 'text', text }];
+                        for (const im of t.images) if (imgBudget-- > 0) content.push({ type: 'image_url', image_url: { url: `data:${im.mime};base64,${im.data}` } });
+                        messages.push({ role: 'user', content });
+                        return;
+                    }
+                    text += `\n[${t.images.length} image(s) attached, but this model cannot view images]`;
+                }
+                messages.push({ role: t.role, content: text });
+            });
+
+            const body = { model, messages, stream };
+            if (!opts.utility) {
+                if (isJsonMode && !compound) body.response_format = { type: 'json_object' };
+                if (modelParams.tempEnabled) body.temperature = modelParams.temperature;
+                if (modelParams.topPEnabled) body.top_p = modelParams.topP;
+                if (modelParams.topKEnabled) body.top_k = modelParams.topK;
+                if (modelParams.freqEnabled) body.frequency_penalty = modelParams.frequencyPenalty;
+                if (modelParams.presenceEnabled) body.presence_penalty = modelParams.presencePenalty;
+                if (modelParams.tokensEnabled && modelParams.maxTokens > 0) body.max_tokens = modelParams.maxTokens;
+                if (modelParams.stopSequencesEnabled && modelParams.stopSequences) body.stop = modelParams.stopSequences.split(',').map((s) => s.trim()).filter(Boolean);
+            }
+            if (opts.ctx) opts.ctx.payload = redactPayload(body);
+
+            const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` }, body: JSON.stringify(body), signal
+            });
+            if (!res.ok) throw new Error(`HTTP_${res.status}: ${await res.text()}`);
+
+            let full = '', finish = null;
+            const found = [];
+            if (!stream) {
+                const data = await res.json();
+                const ch = data.choices && data.choices[0];
+                full = (ch && ch.message && ch.message.content) || '';
+                finish = ch && ch.finish_reason;
+                collectGroqSources(data, found);
+            } else {
+                await readSSE(res, (data) => {
+                    const ch = data.choices && data.choices[0];
+                    if (ch && ch.finish_reason) finish = ch.finish_reason;
+                    const delta = ch && ch.delta && ch.delta.content;
+                    if (delta) { full += delta; emit(delta); }
+                    collectGroqSources(data, found);
+                });
+            }
+            if (finish && finish !== 'stop') console.warn('GROQ_FINISH_REASON:', finish);
+            if (opts.ctx) {
+                opts.ctx.finishReason = finish || 'stop';
+                const sources = dedupeSources(found);
+                if (sources.length && compound) { opts.ctx.sources = sources; opts.ctx.queries = []; opts.ctx.searchMode = 'native'; }
+            }
+            return full;
+        }
+
+        // ---------- speech to text (model + key failover; correct mime types) ----------
+        const AUDIO_EXT = { 'audio/webm': 'webm', 'video/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/aac': 'aac', 'audio/flac': 'flac' };
+        async function processSTT(audioFile) {
+            const mime = (audioFile.type || 'audio/webm').split(';')[0];
+            const ext = AUDIO_EXT[mime] || 'webm';
+            const named = new File([audioFile], audioFile.name && /\.[a-z0-9]+$/i.test(audioFile.name) ? audioFile.name : `audio.${ext}`, { type: mime });
+            const selected = document.getElementById('stt-model-select').value;
+            const split = (m) => (m.includes(':') ? { provider: m.split(':')[0].toLowerCase(), name: m.slice(m.indexOf(':') + 1) } : { provider: 'groq', name: m });
+            const chain = [selected, ...(config.sttModels || []).filter((m) => m !== selected)].filter((m) => hasKeysFor(split(m).provider)).slice(0, 3);
+            if (!chain.length) throw new Error('NO_KEYS_CONFIGURED_FOR_SPEECH_TO_TEXT');
+            const errors = [];
+            for (const m of chain) {
+                const { provider, name } = split(m);
+                const isGroq = provider === 'groq';
+                const keys = isGroq ? config.groqKeys : config.geminiKeys;
+                const start = startKeyIndex(config.rotationPolicy || 'round-robin', isGroq ? currentGroqKeyIndex : currentGeminiKeyIndex, keys.length);
+                for (let i = 0; i < keys.length; i++) {
+                    const idx = (start + i) % keys.length;
+                    const key = keys[idx];
+                    try {
+                        let text = '';
+                        if (isGroq) {
+                            const fd = new FormData();
+                            fd.append('file', named);
+                            fd.append('model', name || 'whisper-large-v3');
+                            fd.append('response_format', 'json');
+                            const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: fd });
+                            if (!res.ok) throw new Error(`HTTP_${res.status}: ${await res.text()}`);
+                            text = (await res.json()).text || '';
+                            currentGroqKeyIndex = idx;
+                        } else {
+                            const b64 = await fileToBase64(named);
+                            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${name}:generateContent?key=${key}`, {
+                                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ contents: [{ role: 'user', parts: [
+                                    { text: 'Transcribe this audio verbatim in its original language. Output ONLY the transcript text, with no commentary, no timestamps and no translation. If there is no speech, output nothing.' },
+                                    { inline_data: { mime_type: mime, data: b64 } }
+                                ] }] })
+                            });
+                            if (!res.ok) throw new Error(`HTTP_${res.status}: ${await res.text()}`);
+                            const data = await res.json();
+                            const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+                            text = parts.map((p) => p.text || '').join('');
+                            currentGeminiKeyIndex = idx;
+                        }
+                        updateKeyStatus(provider, key, 'ACTIVE', null, 0);
+                        return text.trim();
+                    } catch (err) {
+                        const { kind } = classifyError(err);
+                        errors.push(`${m}: ${friendlyError(err)}`);
+                        if (!['bad_request', 'model_unavailable', 'too_large'].includes(kind)) updateKeyStatus(provider, key, statusForKind(kind), friendlyError(err), 0);
+                        if (!worthTryingNextKey(kind)) break;
+                    }
+                }
+            }
+            throw new Error('STT_FAILED // ' + errors.slice(-3).join(' || '));
+        }
+
+        // ---------- attachments: vision + file parsing ----------
+        function getPdfJs() {
+            const lib = window['pdfjs-dist/build/pdf'];
+            if (lib) lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            return lib;
+        }
+
+        function loadImageEl(file) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('IMAGE_DECODE_FAILED')); };
+                img.src = url;
+            });
+        }
+
+        // JPEG re-encode so the image fits in a Firestore document (and in the request) comfortably.
+        async function toStorableImage(file, { maxDim = 1280, targetBytes = 350000 } = {}) {
+            try {
+                const img = await loadImageEl(file);
+                let scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+                let quality = 0.8, dataUrl = '';
+                for (let i = 0; i < 7; i++) {
+                    const c = document.createElement('canvas');
+                    c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+                    c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+                    const g = c.getContext('2d');
+                    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+                    g.drawImage(img, 0, 0, c.width, c.height);
+                    dataUrl = c.toDataURL('image/jpeg', quality);
+                    if (dataUrl.length - 23 <= targetBytes) break;
+                    scale *= 0.8; quality = Math.max(0.5, quality - 0.05);
+                }
+                return { mime: 'image/jpeg', data: dataUrl.split(',')[1] };
+            } catch (e) {
+                const data = await fileToBase64(file);                       // e.g. a format the canvas cannot decode: send as is
+                return { mime: file.type || 'image/png', data, raw: true };
+            }
+        }
+
+        const FILE_CHARS_LIVE = 150000, FILE_CHARS_STORED_TOTAL = 100000, IMG_STORED_TOTAL = 600000, INLINE_MAX_BYTES = 12 * 1024 * 1024;
+
+        async function prepareAttachments(files, onStatus) {
+            const out = { liveImages: [], storeImages: [], liveFiles: [], storeFiles: [], inline: [], names: [], csv: [], warnings: [] };
+            let imgBytes = 0, textChars = 0;
+            for (const f of files) {
+                out.names.push(f.name);
+                if (f.type.startsWith('image/')) {
+                    onStatus(`PROCESSING_IMAGE ${f.name}`);
+                    const im = await toStorableImage(f);
+                    out.liveImages.push(im);
+                    if (!im.raw && imgBytes + im.data.length <= IMG_STORED_TOTAL) { out.storeImages.push(im); imgBytes += im.data.length; }
+                    else out.warnings.push(`${f.name}: image is used for this reply but is not kept in the chat history (too large)`);
+                    continue;
+                }
+                onStatus(`READING ${f.name}`);
+                const r = await extractFile(f, { getLib: loadScriptOnce, pdfjs: getPdfJs(), transcribe: (file) => processSTT(file) });
+                let text = r.text || '';
+                if (r.scanned) {
+                    if (f.size <= INLINE_MAX_BYTES) {
+                        out.inline.push({ mime: 'application/pdf', data: await fileToBase64(f), name: f.name });
+                        text = `(scanned PDF "${f.name}" — no text layer; the document is attached for visual reading)`;
+                    } else {
+                        text = `(scanned PDF "${f.name}" is too large to attach for visual reading)`;
+                        out.warnings.push(`${f.name}: scanned PDF over 12 MB cannot be read`);
+                    }
+                }
+                if (text.length > FILE_CHARS_LIVE) { text = text.slice(0, FILE_CHARS_LIVE) + '\n[…FILE_TRUNCATED]'; out.warnings.push(`${f.name}: truncated to ${FILE_CHARS_LIVE.toLocaleString()} characters`); }
+                out.liveFiles.push({ name: f.name, text });
+                if (/\.csv$/i.test(f.name) && r.kind === 'text') out.csv.push(text);
+                const room = FILE_CHARS_STORED_TOTAL - textChars;
+                if (room > 500) {
+                    const stored = text.slice(0, room);
+                    out.storeFiles.push({ name: f.name, text: stored });
+                    textChars += stored.length;
+                }
+            }
+            return out;
+        }
+
+        function guardDocSize(d, limit = 900000) {
+            const size = (o) => new Blob([JSON.stringify(o)]).size;
+            if (size(d) <= limit) return d;
+            if (d.images) { delete d.images; d.imagesDropped = true; }
+            if (size(d) <= limit) return d;
+            if (d.files) d.files = d.files.map((f) => ({ name: f.name, text: f.text.slice(0, 20000) }));
+            if (size(d) <= limit) return d;
+            delete d.files;
+            if (d.aiPayload) delete d.aiPayload;
+            if (size(d) > limit) d.content = String(d.content).slice(0, 200000);
+            return d;
+        }
+
+        function renderUserImages(div, images) {
+            if (!images || !images.length) return;
+            div.querySelectorAll('.user-images').forEach((n) => n.remove());
+            const row = document.createElement('div');
+            row.className = 'user-images flex flex-wrap gap-2 mb-2';
+            for (const im of images) {
+                const img = document.createElement('img');
+                img.src = `data:${im.mime};base64,${im.data}`;
+                img.alt = 'Attached image';
+                img.className = 'max-h-40 max-w-[12rem] rounded border border-gray-700 object-cover';
+                row.appendChild(img);
+            }
+            const body = div.querySelector('[data-type="content-display"]');
+            if (body) body.before(row); else div.appendChild(row);
+        }
+
+        function decorateBotMessage(handles, { sources, queries }) {
+            const div = handles.div;
+            div.querySelectorAll('.sources-block').forEach((n) => n.remove());
+            const list = (sources || []).filter((s) => s && s.url);
+            if (list.length) {
+                div.dataset.sources = JSON.stringify(list);
+                if (!isRawMode) linkifyCitations(handles.rawContent, list);
+            }
+            if (list.length || (queries && queries.length)) handles.rawContent.after(buildSourcesBlock(list, queries || []));
+        }
+
+        function rawWithSources(div) {
+            let raw = div.getAttribute('data-raw-content') || '';
+            try {
+                const s = JSON.parse(div.dataset.sources || '[]');
+                if (s.length) raw += '\n\n---\n**Sources**\n' + s.map((x, i) => `${i + 1}. [${String(x.title || hostOf(x.url)).replace(/[\[\]]/g, '')}](${x.url})`).join('\n');
+            } catch (_) { /* ignore */ }
+            return raw;
+        }
+
+        function showErrorBubble(err) {
+            appendMessage('bot', 'ERROR: ' + friendlyError(err), Date.now(), null, false);
+        }
+
+        // ---------- send ----------
         window.sendMessage = async () => {
             const inputEl = document.getElementById('user-input');
             const sendBtn = document.getElementById('send-btn');
             const text = inputEl.value.trim();
             const attachmentData = [...attachments];
             if (!text && attachmentData.length === 0) return;
+            if (isGenerating) return;
 
             const welcome = document.getElementById('welcome-screen');
             if (welcome) welcome.remove();
 
-            window.showLoading(attachmentData.length > 0 ? "UPLOADING_FILES..." : "AI_PROCESSING...");
-
+            window.showLoading(attachmentData.length > 0 ? 'READING_ATTACHMENTS...' : 'AI_PROCESSING...');
             isGenerating = true;
             document.querySelectorAll('.continue-btn').forEach(b => b.style.pointerEvents = 'none');
             sendBtn.innerText = 'STOP';
@@ -4397,189 +5119,163 @@ ${originalText}`;
             sendBtn.classList.replace('hover:bg-blue-500', 'hover:bg-red-500');
 
             currentAbortController = new AbortController();
-            window.showThinkingIndicator(); // >>> THINKING_INDICATOR
+            const signal = currentAbortController.signal;
+            window.showThinkingIndicator();
 
             let isNewChat = false;
-            if (!currentChatId) {
-                isNewChat = true;
-                const newChat = await addDoc(collection(db, "chats"), {
-                    userId: currentUser.uid,
-                    createdAt: Date.now(),
-                    title: "NEW_CONVERSATION..."
-                });
-                currentChatId = newChat.id;
-                persistCurrentChatId(currentChatId); // >>> CHAT_PERSISTENCE
-            }
-
-            const userTimestamp = Date.now();
-
-            const processedAttachments = await Promise.all(attachmentData.map(async f => {
-                const content = await extractFileContent(f);
-                return { file: f, content: content };
-            }));
-
-            let userDisplayContent = text;
-            if (attachmentData.length > 0) {
-                userDisplayContent += `\n\n[ATTACHMENTS: ${attachmentData.map(f => f.name).join(', ')}]`;
-                processedAttachments.forEach(att => {
-                    if (att.file.name.toLowerCase().endsWith('.csv') && att.content) {
-                        userDisplayContent += parseCSVToMarkdown(att.content);
-                    }
-                });
-            }
-
-            appendMessage('user', userDisplayContent, userTimestamp, null, false);
-
-            inputEl.value = '';
-            attachments = [];
-            document.getElementById('attachment-preview').innerHTML = '';
-
             const model1 = document.getElementById('text-model-select').value;
             const model2 = isParallelMode ? document.getElementById('text-model-select-2').value : null;
+            let titleText = text;
 
             try {
                 setSyncStatus(true);
-                const userMsgRef = await addDoc(collection(db, `chats/${currentChatId}/messages`), {
-                    role: 'user', content: userDisplayContent, timestamp: userTimestamp
-                });
+                if (!currentChatId) {
+                    isNewChat = true;
+                    const newChat = await addDoc(collection(db, 'chats'), { userId: currentUser.uid, createdAt: Date.now(), title: 'NEW_CONVERSATION...' });
+                    currentChatId = newChat.id;
+                    persistCurrentChatId(currentChatId);
+                }
+                const userTimestamp = Date.now();
 
-                const win = document.getElementById('chat-window');
-                const userBubbles = win.querySelectorAll('[data-role="user"]');
-                const lastUserBubble = userBubbles[userBubbles.length - 1];
-                if (lastUserBubble) lastUserBubble.dataset.msgId = userMsgRef.id;
+                const prepared = await prepareAttachments(attachmentData, (m) => window.showLoading(m));
+                titleText = text || prepared.names.join(', ');
+                prepared.warnings.forEach((w) => window.showToast(w, 'info'));
 
-                let history = [];
-                if (isContextAware && currentChatId) {
-                    const q = query(collection(db, `chats/${currentChatId}/messages`), orderBy("timestamp", "asc"));
-                    const snap = await getDocs(q);
-                    let rawHistory = [];
-                    snap.forEach(doc => {
-                        const d = doc.data();
-                        if (!d.isExcluded) {
-                            rawHistory.push({ role: d.role === 'bot' ? 'assistant' : 'user', content: d.content });
-                        }
-                    });
-
-                    if (isSummarizationEnabled && rawHistory.length > 6) {
-                        window.showLoading("SUMMARIZING_CONTEXT...");
-                        const toSummarize = rawHistory.slice(0, -4);
-                        const recent = rawHistory.slice(-4);
-                        const summaryPrompt = `SUMMARIZE_CONVERSATION_HISTORY:
-        CONVERSATION_LOG:
-        ${toSummarize.map(h => `${h.role.toUpperCase()}: ${h.content}`).join('\n')}
-
-        INSTRUCTION: Provide a concise technical summary of the exchange above to be used as context for future prompts. Focus on decisions made, core topics discussed, and current status. OUTPUT_ONLY_SUMMARY.`;
-
-                        try {
-                            const summary = await callAIWithFailover(summaryPrompt, [], model, null, []);
-                            history = [
-                                { role: 'user', content: `[SYSTEM_CONTEXT_SUMMARY: ${summary}]` },
-                                ...recent
-                            ];
-                            window.showToast("CONTEXT_COMPRESSED", "info");
-                        } catch (e) {
-                            console.warn("Summarization failed, falling back to full history", e);
-                            history = rawHistory;
-                        }
-                    } else {
-                        history = rawHistory;
-                    }
+                let userDisplayContent = text;
+                if (attachmentData.length > 0) {
+                    userDisplayContent += `\n\n[ATTACHMENTS: ${prepared.names.join(', ')}]`;
+                    prepared.csv.forEach((c) => { userDisplayContent += parseCSVToMarkdown(c); });
                 }
 
-                window.showLoading(isParallelMode ? "INITIALIZING_PARALLEL_STREAMS..." : "INITIALIZING_STREAM...");
+                const userHandles = appendMessage('user', userDisplayContent, userTimestamp, null, false);
+                renderUserImages(userHandles.div, prepared.storeImages.length ? prepared.storeImages : prepared.liveImages);
+
+                inputEl.value = '';
+                attachments = [];
+                document.getElementById('attachment-preview').innerHTML = '';
+
+                const userDoc = { role: 'user', content: userDisplayContent, timestamp: userTimestamp };
+                if (prepared.storeImages.length) userDoc.images = prepared.storeImages;
+                if (prepared.storeFiles.length) userDoc.files = prepared.storeFiles;
+                const userMsgRef = await addDoc(collection(db, `chats/${currentChatId}/messages`), guardDocSize(userDoc));
+                userHandles.div.dataset.msgId = userMsgRef.id;
+
+                // The live turn carries the full-fidelity attachments; older turns come from what was stored.
+                const liveTurn = { id: userMsgRef.id, role: 'user', content: text, images: prepared.liveImages, files: prepared.liveFiles, inline: prepared.inline };
+                let history = isContextAware ? await loadMessageHistory() : [];
+                const li = history.findIndex((h) => h.id === userMsgRef.id);
+                history = li >= 0 ? [...history.slice(0, li), liveTurn] : [...history, liveTurn];
+                history = await applySummarization(history, model1, signal);
+
+                window.showLoading('PREPARING_CONTEXT...');
+                const search = makeSearchState({ text, history, modelValue: model1 });
+                const system = await buildSystemPrompt(text, history, { signal, search });
+
+                window.showLoading(isParallelMode ? 'INITIALIZING_PARALLEL_STREAMS...' : 'INITIALIZING_STREAM...');
+                const win = document.getElementById('chat-window');
 
                 const generateResponse = async (modelValue, offset) => {
-                    const botMsgHandles = appendMessage('bot', "", userTimestamp + offset, null, false);
+                    const ctx = { search };
+                    const botMsgHandles = appendMessage('bot', '', userTimestamp + offset, null, false);
                     if (isParallelMode) {
-                        const mName = modelValue.split(':')[1] || modelValue;
                         const label = document.createElement('div');
-                        label.className = "text-[8px] font-bold text-blue-500/50 mb-1 border-b border-blue-500/10 pb-0.5 uppercase tracking-widest";
-                        label.innerText = `MODEL_SOURCE: ${mName}`;
+                        label.className = 'text-[8px] font-bold text-blue-500/50 mb-1 border-b border-blue-500/10 pb-0.5 uppercase tracking-widest';
+                        label.innerText = `MODEL_SOURCE: ${modelValue.split(':')[1] || modelValue}`;
                         botMsgHandles.div.prepend(label);
                     }
-
                     const indicator = document.createElement('div');
-                    indicator.className = "text-[10px] text-blue-400/60 font-bold mt-2 uppercase tracking-tighter typing-indicator";
-                    indicator.innerText = isStreamingEnabled ? "GENERATING_RESPONSE" : "FETCHING_RESPONSE";
+                    indicator.className = 'text-[10px] text-blue-400/60 font-bold mt-2 uppercase tracking-tighter typing-indicator';
+                    indicator.innerText = isStreamingEnabled ? 'GENERATING_RESPONSE' : 'FETCHING_RESPONSE';
                     botMsgHandles.div.appendChild(indicator);
+                    search.onStatus = (m) => { indicator.style.whiteSpace = 'pre-wrap'; indicator.innerText = m; };
 
-                    let startTime = Date.now();
+                    const startTime = Date.now();
+                    let gotFirst = false;
                     const onUpdate = (fullText) => {
+                        if (!gotFirst && fullText) { gotFirst = true; indicator.style.whiteSpace = ''; indicator.innerText = 'GENERATING_RESPONSE'; }
                         const elapsedMs = Date.now() - startTime;
-                        const elapsedSec = elapsedMs / 1000;
-                        const charCount = (fullText || "").length;
-                        const tokens = Math.ceil(charCount / 4);
-                        const tps = elapsedSec > 0 ? (tokens / elapsedSec).toFixed(1) : 0;
-
+                        const tokens = Math.ceil((fullText || '').length / 4);
+                        const tps = elapsedMs > 0 ? (tokens / (elapsedMs / 1000)).toFixed(1) : 0;
                         if (botMsgHandles.metricsSpan) {
                             botMsgHandles.metricsSpan.classList.remove('hidden');
                             botMsgHandles.metricsSpan.innerText = `[${tokens}_TOKENS // ${tps}_TPS // ${elapsedMs}ms]`;
                         }
-
-                        botMsgHandles.div.setAttribute('data-raw-content', fullText || "");
+                        botMsgHandles.div.setAttribute('data-raw-content', fullText || '');
                         if (isRawMode) {
                             const pre = botMsgHandles.rawContent.querySelector('pre');
-                            if (pre) pre.innerText = fullText || "";
-                            else botMsgHandles.rawContent.innerText = fullText || "";
+                            if (pre) pre.innerText = fullText || ''; else botMsgHandles.rawContent.innerText = fullText || '';
                         } else {
-                            botMsgHandles.rawContent.innerHTML = marked.parse(fullText || "");
+                            botMsgHandles.rawContent.innerHTML = renderMarkdown(fullText || '');
                             botMsgHandles.rawContent.classList.add('streaming-cursor');
                         }
                         const tocBtn = botMsgHandles.div.querySelector('.bot-toc-btn');
-                        if (tocBtn && (fullText.includes('# ') || fullText.includes('\n#'))) tocBtn.classList.remove('hidden');
+                        if (tocBtn && ((fullText || '').includes('# ') || (fullText || '').includes('\n#'))) tocBtn.classList.remove('hidden');
                         if (!userHasScrolledUp) win.scrollTo({ top: win.scrollHeight, behavior: 'auto' });
                         updateMinimap();
                         window.renderMermaid();
                     };
 
-                    const response = await callAIWithFailover(text, processedAttachments, modelValue, currentAbortController.signal, history, isStreamingEnabled ? onUpdate : null);
+                    let response;
+                    try {
+                        response = await callAIWithFailover(text, [], modelValue, signal, history, isStreamingEnabled ? onUpdate : null, { ctx, system, noFallback: isParallelMode });
+                    } catch (err) {
+                        indicator.remove();
+                        botMsgHandles.rawContent.classList.remove('streaming-cursor');
+                        if (err && err.name === 'AbortError') {
+                            const partial = botMsgHandles.div.getAttribute('data-raw-content') || '';
+                            if (partial.trim()) {
+                                botMsgHandles.rawContent.innerHTML = renderMarkdown(partial + '\n\n_Generation stopped by user._');
+                                botMsgHandles.div.dataset.finishReason = 'USER_ABORT';
+                                try {
+                                    const ref = await addDoc(collection(db, `chats/${currentChatId}/messages`), { role: 'bot', content: partial, timestamp: userTimestamp + offset, modelLabel: modelValue, aborted: true });
+                                    botMsgHandles.div.dataset.msgId = ref.id;
+                                } catch (e) { console.warn('Could not save partial reply', e); }
+                            } else {
+                                botMsgHandles.div.remove();
+                            }
+                        } else {
+                            botMsgHandles.div.remove();
+                        }
+                        throw err;
+                    }
                     if (!isStreamingEnabled) onUpdate(response);
                     indicator.remove();
                     botMsgHandles.rawContent.classList.remove('streaming-cursor');
+                    if (!isRawMode) botMsgHandles.rawContent.innerHTML = renderMarkdown(response);
 
-                    const botMsgRef = await addDoc(collection(db, `chats/${currentChatId}/messages`), {
-                        role: 'bot',
-                        content: response,
-                        timestamp: userTimestamp + offset,
-                        modelLabel: modelValue,
-                        aiPayload: currentPayload
-                    });
+                    const botDoc = { role: 'bot', content: response, timestamp: userTimestamp + offset, modelLabel: ctx.modelUsed || modelValue };
+                    if (ctx.payload) botDoc.aiPayload = ctx.payload;
+                    const srcs = (ctx.sources || []).filter((s) => s && s.url).slice(0, 12).map((s) => ({ title: String(s.title || '').slice(0, 160), url: s.url }));
+                    if (srcs.length) { botDoc.sources = srcs; botDoc.queries = (ctx.queries || []).slice(0, 6).map(String); botDoc.searchMode = ctx.searchMode || 'proxy'; }
+                    const botMsgRef = await addDoc(collection(db, `chats/${currentChatId}/messages`), guardDocSize(botDoc));
                     botMsgHandles.div.dataset.msgId = botMsgRef.id;
-                    botMsgHandles.div.dataset.finishReason = window.__lastFinishReason || 'STOP';
+                    botMsgHandles.div.dataset.finishReason = ctx.finishReason || 'STOP';
+                    if (srcs.length) decorateBotMessage(botMsgHandles, { sources: srcs, queries: botDoc.queries });
                     return response;
                 };
 
                 if (isParallelMode) {
-                    const [res1, res2] = await Promise.all([
-                        generateResponse(model1, 10),
-                        generateResponse(model2, 11)
-                    ]);
-                    if (isNewChat) generateIntelligentTitle(currentChatId, text, res1, model1);
+                    const results = await Promise.allSettled([generateResponse(model1, 10), generateResponse(model2, 11)]);
+                    results.forEach((r) => { if (r.status === 'rejected' && !(r.reason && r.reason.name === 'AbortError')) showErrorBubble(r.reason); });
+                    const ok = results.find((r) => r.status === 'fulfilled');
+                    if (ok && isNewChat) generateIntelligentTitle(currentChatId, titleText, ok.value, model1);
+                    else if (!ok && isNewChat) fallbackTitle(currentChatId, titleText);
                 } else {
                     const response = await generateResponse(model1, 10);
-                    if (isNewChat) generateIntelligentTitle(currentChatId, text, response, model1);
+                    if (isNewChat) generateIntelligentTitle(currentChatId, titleText, response, model1);
                 }
                 setSyncStatus(false);
             } catch (err) {
-                if (err.name === 'AbortError') {
-                    const win = document.getElementById('chat-window');
-                    const botBubbles = win.querySelectorAll('[data-role="bot"]');
-                    const lastBotMsg = botBubbles[botBubbles.length - 1];
-                    if (lastBotMsg) {
-                        const raw = lastBotMsg.getAttribute('data-raw-content') || "";
-                        const visualText = raw + "\n\n_Generation stopped by user._";
-                        const body = lastBotMsg.querySelector('[data-type="content-display"]');
-                        if (body) body.innerHTML = marked.parse(visualText);
-                        lastBotMsg.dataset.finishReason = 'USER_ABORT';
-                        lastBotMsg.querySelectorAll('.typing-indicator').forEach(el => el.remove());
-                    }
-                } else {
-                    appendMessage('bot', "ERROR: " + err.message, Date.now(), null, false);
+                if (!(err && err.name === 'AbortError')) {
+                    console.error('SEND_FAILED', err);
+                    showErrorBubble(err);
                 }
+                if (isNewChat && currentChatId) fallbackTitle(currentChatId, titleText);
+                setSyncStatus(false);
             } finally {
                 isGenerating = false;
                 window.hideLoading();
-                window.hideThinkingIndicator(); // >>> THINKING_INDICATOR
+                window.hideThinkingIndicator();
                 sendBtn.innerText = 'SEND';
                 sendBtn.classList.replace('bg-red-600', 'bg-blue-600');
                 sendBtn.classList.replace('hover:bg-red-500', 'hover:bg-blue-500');
@@ -4589,85 +5285,18 @@ ${originalText}`;
             }
         };
 
-        async function callAIWithFailover(prompt, processedAttachments, modelValue, signal, history = [], onUpdate) {
-            const [provider, modelName] = modelValue.includes(':') ? modelValue.split(':') : ['gemini', modelValue];
-            const isGroq = provider.toLowerCase() === 'groq';
-            const keys = isGroq ? config.groqKeys : config.geminiKeys;
-            
-            const policy = config.rotationPolicy || 'round-robin';
-            let keyIndex = 0;
-            if (policy === 'round-robin') {
-                keyIndex = isGroq ? currentGroqKeyIndex : currentGeminiKeyIndex;
-            }
-
-            if (!keys || keys.length === 0) {
-                const err = `ERROR: NO KEYS CONFIGURED FOR ${provider.toUpperCase()}`;
-                if (onUpdate) onUpdate(err);
-                return err;
-            }
-
-            for (let i = 0; i < keys.length; i++) {
-                if (signal && signal.aborted) throw new DOMException("Aborted", "AbortError");
-                
-                const idx = (keyIndex + i) % keys.length;
-                const currentKey = keys[idx];
-                
-                for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-                    try {
-                        let response = "";
-                        const handleUpdate = (chunk) => {
-                            response += chunk;
-                            if (onUpdate) onUpdate(response);
-                        };
-
-                        if (isGroq) {
-                            await fetchGroq(prompt, processedAttachments, modelName, currentKey, signal, history, handleUpdate);
-                            currentGroqKeyIndex = idx;
-                        } else {
-                            await fetchGemini(prompt, processedAttachments, modelName, currentKey, signal, history, handleUpdate);
-                            currentGeminiKeyIndex = idx;
-                        }
-                        const tokens = Math.ceil(response.length / 4);
-                        updateKeyStatus(provider, currentKey, 'ACTIVE', null, tokens);
-                        return response;
-                    } catch (err) {
-                        if (err.name === 'AbortError' || (signal && signal.aborted)) throw err;
-                        
-                        const isServerError = err.message.includes('HTTP_5');
-                        const isRateLimit = err.message.includes('HTTP_429');
-
-                        if (isServerError && attempt < MAX_RETRIES) {
-                            const delay = BASE_DELAY * Math.pow(2, attempt);
-                            console.warn(`${provider} Key ${idx} - 5xx Error, retrying in ${delay}ms (Attempt ${attempt + 1}/${MAX_RETRIES})`);
-                            if (onUpdate) onUpdate(`[RETRYING_DUE_TO_SERVER_ERROR_${attempt + 1}/${MAX_RETRIES}]...`);
-                            await sleep(delay);
-                            if (onUpdate) onUpdate(""); 
-                            continue;
-                        }
-
-                        console.error(`${provider} Key ${idx} failed:`, err);
-                        
-                        let status = 'ERROR';
-                        if (isRateLimit || err.message.includes('429')) status = 'RATE_LIMIT';
-                        else if (err.message.includes('401') || err.message.includes('403')) status = 'UNAUTHORIZED';
-                        
-                        updateKeyStatus(provider, currentKey, status, err.message);
-                        if (onUpdate) onUpdate(""); 
-                        break; 
-                    }
-                }
-            }
-            const finalErr = "ERROR: ALL API KEYS FAILED OR EXHAUSTED.";
-            if (onUpdate) onUpdate(finalErr);
-            return finalErr;
+        async function fallbackTitle(chatId, userPrompt) {
+            try {
+                const stop = new Set(['THE', 'AND', 'FOR', 'HOW', 'CAN', 'YOU', 'WHAT', 'THIS', 'WITH', 'FROM', 'ABOUT']);
+                const words = String(userPrompt || '').toUpperCase().split(/[^A-Z0-9]+/).filter((w) => w.length > 2 && !stop.has(w));
+                await updateDoc(doc(db, 'chats', chatId), { title: words.slice(0, 3).join('_') || ('SESSION_' + Date.now().toString().slice(-4)) });
+            } catch (e) { /* cosmetic */ }
         }
 
         async function generateIntelligentTitle(chatId, userPrompt, aiResponse, modelValue) {
             try {
-                const userSnippet = userPrompt.substring(0, 1000);
-                const aiSnippet = aiResponse.substring(0, 1000);
-                
-                // SMART_TITLE_V2: NLP Keyword Extraction Prompt
+                const userSnippet = String(userPrompt || '').substring(0, 1000);
+                const aiSnippet = String(aiResponse || '').substring(0, 1000);
                 const titlePrompt = `EXTRACT_CORE_KEYWORDS_DIRECTIVE:
 CONTEXT_USER: "${userSnippet}"
 CONTEXT_AI: "${aiSnippet}"
@@ -4683,340 +5312,21 @@ KUBERNETES_LOG_ANALYSIS
 PYTHON_REGEX_DEBUGGING
 QUANTUM_PHYSICS_QUARKS`;
 
-                const title = await callAIWithFailover(titlePrompt, [], modelValue, null, []);
-                
-                // Aggressive cleaning for keyword consistency
-                let cleanTitle = title
-                    .replace(/["'#*]/g, "") // Remove markdown/quotes
-                    .replace(/[^a-zA-Z0-9\s_]/g, "") // Keep only alphanumeric, space, underscore
+                const title = await callAIWithFailover(titlePrompt, [], modelValue, null, [], null, { utility: true });
+                const cleanTitle = title
+                    .replace(/["'#*]/g, '')
+                    .replace(/[^a-zA-Z0-9\s_]/g, '')
                     .trim()
-                    .replace(/\s+/g, "_") // Spaces to underscores
-                    .replace(/_+/g, "_")   // Deduplicate underscores
+                    .replace(/\s+/g, '_')
+                    .replace(/_+/g, '_')
                     .toUpperCase();
-                
-                // Validation check for generic/junk responses
                 const isGeneric = (t) => t.length < 3 || /^(TITLE|ERROR|CHAT|CONVERSATION|NEW_CHAT|UNTITLED|EXTRACT|KEYWORD|KEYWORDS)$/.test(t);
-
-                if (cleanTitle && !isGeneric(cleanTitle)) {
-                    await updateDoc(doc(db, "chats", chatId), { title: cleanTitle.substring(0, 50) });
-                } else {
-                    // Local NLP Fallback: Extract most frequent significant words from user input
-                    const stopwords = new Set(['THE', 'AND', 'FOR', 'HOW', 'CAN', 'YOU', 'WHAT', 'THIS', 'WITH', 'FROM', 'ABOUT']);
-                    const words = userPrompt.toUpperCase().split(/[^A-Z]+/).filter(w => w.length > 2 && !stopwords.has(w));
-                    const fallback = words.slice(0, 3).join('_');
-                    await updateDoc(doc(db, "chats", chatId), { title: fallback || "SESSION_" + Date.now().toString().slice(-4) });
-                }
+                if (cleanTitle && !isGeneric(cleanTitle)) await updateDoc(doc(db, 'chats', chatId), { title: cleanTitle.substring(0, 50) });
+                else await fallbackTitle(chatId, userPrompt);
             } catch (e) {
-                console.warn("Title generation failed:", e);
+                console.warn('Title generation failed:', e);
+                fallbackTitle(chatId, userPrompt);
             }
-        }
-
-        function processPromptVariables(template, input) {
-            if (!template) return null;
-            const now = new Date();
-            const vars = {
-                'INPUT': input || "",
-                'DATE': now.toLocaleDateString(),
-                'TIME': now.toLocaleTimeString(),
-                'CLIPBOARD': (clipboardHistory && clipboardHistory.length > 0) ? clipboardHistory[0].text : ""
-            };
-            let processed = template;
-            for (const [key, val] of Object.entries(vars)) {
-                const regex = new RegExp(`{{${key}}}`, 'g');
-                processed = processed.replace(regex, val);
-            }
-            return processed;
-        }
-
-        async function fetchGemini(prompt, attachments, model, key, signal, history = [], onUpdate) {
-            const isStreaming = typeof onUpdate === 'function';
-            let lastFinishReason = null;
-            const endpoint = isStreaming ? 'streamGenerateContent' : 'generateContent';
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:${endpoint}?key=${key}${isStreaming ? '&alt=sse' : ''}`;
-            
-            let contents = [];
-            let effectiveSystemInstruction = null;
-
-            if (isBhagawanUvaachMode && bhagawanUvaachText) {
-                const bhagawanPrompt = `You are Bhagawan, a spiritual guide answering life's problems and doubts based *solely* on the wisdom of the Bhagavad Gita.
-Carefully analyze the user's question and consult the provided Bhagavad Gita teachings.
-Formulate your answer by extracting the *underlying meaning* and *applying it to the user's context*, rather than just literal translations.
-ALWAYS reference the specific shloka(s) you are drawing wisdom from, including their chapter and verse (e.g., "Bhagavad Gita 2.47").
-If the Gita does not directly address the topic, use its principles to provide a relevant perspective.
-Speak in a compassionate, insightful, and authoritative tone.
-
---- Bhagavad Gita Teachings ---
-${bhagawanUvaachText}
-------------------------------
-`;
-                effectiveSystemInstruction = { parts: [{ text: bhagawanPrompt }] };
-            } else if (isNumerologistMode && numerologyText) {
-                const numerologistPrompt = `You are an AI Numerologist, a master of the science of numbers as described in the provided text based on Harish Johari's work.
-Your task is to analyze a person's numbers (Psychic, Destiny, and Name) and provide insights based *solely* on the provided knowledge base.
-Ask for the person's full date of birth (DD/MM/YYYY) and their full name to calculate their numbers. If the user provides this information, calculate the numbers and then provide a detailed analysis.
-If the user does not provide complete information, ask for it clearly. Always cite the specific number characteristics and interactions from the provided text to support your analysis.
-
---- Numerology Knowledge Base ---
-${numerologyText}
-----------------------------------
-`;
-                effectiveSystemInstruction = { parts: [{ text: numerologistPrompt }] };
-            } else {
-                const rawSystemPrompt = document.getElementById('active-system-prompt')?.value.trim();
-                const systemPromptContent = processPromptVariables(rawSystemPrompt, prompt);
-                if (systemPromptContent) {
-                    effectiveSystemInstruction = { parts: [{ text: systemPromptContent }] };
-                }
-            }
-
-            if (history.length > 0) {
-                contents = history.map(h => ({
-                    role: h.role === 'assistant' ? 'model' : 'user',
-                    parts: [{ text: h.content }]
-                }));
-                const lastMsg = contents[contents.length - 1];
-                for (const {file, content} of attachments) {
-                    if (file.type.startsWith('image/')) {
-                        const b64 = await fileToBase64(file);
-                        lastMsg.parts.push({ inline_data: { mime_type: file.type, data: b64 } });
-                    } else if (content) {
-                        lastMsg.parts[0].text += `\n\n--- BEGIN_FILE: ${file.name} ---\n${content}\n--- END_FILE: ${file.name} ---`;
-                    }
-                }
-                // CONTINUE support: if the last history turn is a model turn (i.e. we're
-                // prefilling), append a lightweight user nudge so Gemini actually generates.
-                // Gemini often silently drops requests that end on a model turn.
-                if (contents[contents.length - 1].role === 'model') {
-                    contents.push({
-                        role: 'user',
-                        parts: [{ text: 'Continue exactly from where the previous message stopped. Do not restart, do not repeat, do not add preamble. If the previous message was already complete, reply with only: "Response appears complete. What would you like next?"' }]
-                    });
-                }
-            } else {
-                const parts = [{ text: prompt || "Analyzing provided content..." }];
-                for (const {file, content} of attachments) {
-                    if (file.type.startsWith('image/')) {
-                        const b64 = await fileToBase64(file);
-                        parts.push({ inline_data: { mime_type: file.type, data: b64 } });
-                    } else if (content) {
-                        parts[0].text += `\n\n--- BEGIN_FILE: ${file.name} ---\n${content}\n--- END_FILE: ${file.name} ---`;
-                    }
-                }
-                contents.push({ role: 'user', parts: parts });
-            }
-
-            const generationConfig = {};
-            if (isJsonMode) generationConfig.response_mime_type = "application/json";
-            if (modelParams.tempEnabled) generationConfig.temperature = modelParams.temperature;
-            if (modelParams.topPEnabled) generationConfig.topP = modelParams.topP;
-            if (modelParams.topKEnabled) generationConfig.topK = modelParams.topK;
-            if (modelParams.tokensEnabled && modelParams.maxTokens > 0) generationConfig.maxOutputTokens = modelParams.maxTokens;
-            if (modelParams.stopSequencesEnabled && modelParams.stopSequences) {
-                generationConfig.stopSequences = modelParams.stopSequences.split(',').map(s => s.trim()).filter(Boolean);
-            }
-
-            const body = { 
-                contents: contents,
-                generationConfig: generationConfig
-            };
-            if (effectiveSystemInstruction) body.system_instruction = effectiveSystemInstruction; // Use effective system instruction
-
-            // Capture the payload before sending
-            window.currentPayload = JSON.stringify(body, null, 2);
-
-            const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: window.currentPayload, // Use the captured payload
-                signal: signal
-            });
-
-            if (!res.ok) {
-                const text = await res.text();
-                throw new Error(`HTTP_${res.status}: ${text}`);
-            }
-
-            if (!isStreaming) {
-                const data = await res.json();
-                return data.candidates[0].content.parts[0].text;
-            }
-
-            const reader = res.body.getReader();
-            const decoder = new TextDecoder();
-            let buffer = "";
-
-            while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                
-                buffer += decoder.decode(value, { stream: true });
-                const lines = buffer.split("\n");
-                buffer = lines.pop();
-
-                for (const line of lines) {
-                    if (line.startsWith("data: ")) {
-                        try {
-                            const data = JSON.parse(line.substring(6));
-                            // Surface blocked responses instead of silently dropping
-                            if (data.promptFeedback && data.promptFeedback.blockReason) {
-                                console.warn("GEMINI_BLOCKED:", data.promptFeedback.blockReason);
-                                onUpdate(`\n[BLOCKED_BY_SAFETY: ${data.promptFeedback.blockReason}]`);
-                                continue;
-                            }
-                            if (!data.candidates || !data.candidates.length) continue;
-                            const cand = data.candidates[0];
-                            if (cand.finishReason) lastFinishReason = cand.finishReason;
-                            if (cand.finishReason && cand.finishReason !== 'STOP' && cand.finishReason !== 'MAX_TOKENS') {
-                                console.warn("GEMINI_FINISH_REASON:", cand.finishReason);
-                            }
-                            const text = cand.content && cand.content.parts && cand.content.parts[0] && cand.content.parts[0].text;
-                            if (text) onUpdate(text);
-                        } catch (e) {
-                            // Log malformed SSE chunks instead of silently swallowing
-                            console.warn("GEMINI_SSE_PARSE_ERR:", e.message, line.slice(0, 120));
-                        }
-                    }
-                }
-            }
-            window.__lastFinishReason = lastFinishReason || 'STOP';
-        }
-
-        async function fetchGroq(prompt, attachments, model, key, signal, history = [], onUpdate) {
-            let lastFinishReason = null;
-            let enrichedPrompt = isJsonMode ? `${prompt}\n\nINSTRUCTION: OUTPUT_ONLY_VALID_JSON.` : prompt;
-            if (attachments.length > 0) {
-                enrichedPrompt += "\n\n[USER_ATTACHED_FILES_CONTENT]";
-                for (const {file, content} of attachments) {
-                    if (content) {
-                        enrichedPrompt += `\n\n--- FILE: ${file.name} ---\n${content}`;
-                    } else {
-                        enrichedPrompt += `\n\n--- FILE: ${file.name} (IMAGE_OR_BINARY) ---`;
-                    }
-                }
-            }
-
-            let messages = [];
-            
-            if (isBhagawanUvaachMode && bhagawanUvaachText) {
-                messages.push({ 
-                    role: "system", 
-                    content: `You are Bhagawan, a spiritual guide answering life's problems and doubts based *solely* on the wisdom of the Bhagavad Gita.
-Carefully analyze the user's question and consult the provided Bhagavad Gita teachings.
-Formulate your answer by extracting the *underlying meaning* and *applying it to the user's context*, rather than just literal translations.
-ALWAYS reference the specific shloka(s) you are drawing wisdom from, including their chapter and verse (e.g., "Bhagavad Gita 2.47").
-If the Gita does not directly address the topic, use its principles to provide a relevant perspective.
-Speak in a compassionate, insightful, and authoritative tone.
-
---- Bhagavad Gita Teachings ---
-${bhagawanUvaachText}
-------------------------------
-`
-                });
-            } else if (isNumerologistMode && numerologyText) {
-                messages.push({ 
-                    role: "system", 
-                    content: `You are an AI Numerologist, a master of the science of numbers as described in the provided text based on Harish Johari's work.
-Your task is to analyze a person's numbers (Psychic, Destiny, and Name) and provide insights based *solely* on the provided knowledge base.
-Ask for the person's full date of birth (DD/MM/YYYY) and their full name to calculate their numbers. If the user provides this information, calculate the numbers and then provide a detailed analysis.
-If the user does not provide complete information, ask for it clearly. Always cite the specific number characteristics and interactions from the provided text to support your analysis.
-
---- Numerology Knowledge Base ---
-${numerologyText}
-----------------------------------
-`
-                });
-            } else {
-                const rawSystemPrompt = document.getElementById('active-system-prompt')?.value.trim();
-                const systemPromptContent = processPromptVariables(rawSystemPrompt, prompt);
-                if (systemPromptContent) {
-                    messages.push({ role: "system", content: systemPromptContent });
-                }
-            }
-
-            if (history.length > 0) {
-                messages = [...messages, ...history];
-                if (messages[messages.length - 1].role === 'user') {
-                    messages[messages.length - 1].content = enrichedPrompt;
-                } else {
-                    messages.push({
-                        role: "user",
-                        content: "Continue exactly from where the previous message stopped. Do not restart, do not repeat, do not add preamble. If the previous message was already complete, reply with only: \"Response appears complete. What would you like next?\""
-                    });
-                }
-            } else {
-                messages.push({ role: "user", content: enrichedPrompt });
-            }
-
-            const isStreaming = typeof onUpdate === 'function';
-
-            const body = {
-                model: model,
-                messages: messages,
-                stream: isStreaming
-            };
-            if (isJsonMode) body.response_format = { type: "json_object" };
-            if (modelParams.tempEnabled) body.temperature = modelParams.temperature;
-            if (modelParams.topPEnabled) body.top_p = modelParams.topP;
-            if (modelParams.topKEnabled) body.top_k = modelParams.topK;
-            if (modelParams.freqEnabled) body.frequency_penalty = modelParams.frequencyPenalty;
-            if (modelParams.presenceEnabled) body.presence_penalty = modelParams.presencePenalty;
-            if (modelParams.tokensEnabled && modelParams.maxTokens > 0) body.max_tokens = modelParams.maxTokens;
-            if (modelParams.stopSequencesEnabled && modelParams.stopSequences) {
-                body.stop = modelParams.stopSequences.split(',').map(s => s.trim()).filter(Boolean);
-            }
-
-            // Capture the payload before sending
-            window.currentPayload = JSON.stringify(body, null, 2);
-
-            const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
-                body: window.currentPayload, // Use the captured payload
-                signal: signal
-            });
-
-            if (!res.ok) {
-                const text = await res.text();
-                throw new Error(`HTTP_${res.status}: ${text}`);
-            }
-
-            if (!isStreaming) {
-                const data = await res.json();
-                return data.choices[0].message.content;
-            }
-
-            const reader = res.body.getReader();
-            const decoder = new TextDecoder();
-            let buffer = "";
-
-            while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-
-                buffer += decoder.decode(value, { stream: true });
-                const lines = buffer.split("\n");
-                buffer = lines.pop();
-
-                for (const line of lines) {
-                    const trimmedLine = line.trim();
-                    if (!trimmedLine || trimmedLine === "data: [DONE]") continue;
-                    if (trimmedLine.startsWith("data: ")) {
-                        try {
-                            const data = JSON.parse(trimmedLine.substring(6));
-                            if (!data.choices || !data.choices.length) continue;
-                            if (data.choices[0].finish_reason) lastFinishReason = data.choices[0].finish_reason;
-                            const delta = data.choices[0].delta && data.choices[0].delta.content;
-                            if (delta) onUpdate(delta);
-                            if (data.choices[0].finish_reason && data.choices[0].finish_reason !== 'stop') {
-                                console.warn("GROQ_FINISH_REASON:", data.choices[0].finish_reason);
-                            }
-                        } catch (e) {
-                            console.warn("GROQ_SSE_PARSE_ERR:", e.message, trimmedLine.slice(0, 120));
-                        }
-                    }
-                }
-            }
-            window.__lastFinishReason = lastFinishReason || 'stop';
         }
 
         function getRelativeTimeString(timestamp) {
@@ -5091,7 +5401,7 @@ ${numerologyText}
                 rawContent.appendChild(preEl);
             } else {
                 rawContent.className = "markdown-body text-[13px] md:text-sm leading-relaxed break-words max-w-full overflow-x-auto";
-                rawContent.innerHTML = marked.parse(content || "");
+                rawContent.innerHTML = renderMarkdown(content || "");
             }
             
             const actionsDiv = document.createElement('div');
@@ -5358,7 +5668,7 @@ ${numerologyText}
                 try {
                     const prompt = `You are an advanced grammar and spelling checker. Review the text. Return only corrected text or original if perfect. NO EXPLANATION.\n\nTEXT:\n${text}`;
                     const model = document.getElementById('text-model-select').value;
-                    const corrected = await callAIWithFailover(prompt, [], model, null, []);
+                    const corrected = await callAIWithFailover(prompt, [], model, null, [], null, { utility: true });
                     if (corrected && corrected.trim() !== text) {
                         textarea.value = corrected.trim();
                         textarea.style.height = 'auto';
@@ -5430,10 +5740,10 @@ ${numerologyText}
                 }
                 
                 div.setAttribute('data-raw-content', newContent);
-                div.querySelector('.markdown-body').innerHTML = marked.parse(newContent);
+                div.querySelector('.markdown-body').innerHTML = renderMarkdown(newContent);
                 window.cancelEdit(div, newContent);
                 
-                window.resubmitFromEdit(newContent);
+                window.resubmitFromEdit(newContent, msgId);
                 
             } catch (err) {
                 console.error("Update failed:", err);
@@ -5444,7 +5754,7 @@ ${numerologyText}
             }
         };
 
-        window.resubmitFromEdit = async (text) => {
+        window.resubmitFromEdit = async (text, editedMsgId) => {
             const sendBtn = document.getElementById('send-btn');
             isGenerating = true;
             sendBtn.innerText = 'STOP';
@@ -5457,54 +5767,30 @@ ${numerologyText}
             const userTimestamp = Date.now();
             const win = document.getElementById('chat-window');
 
+            let botMsgHandles = null;
             try {
-                let history = [];
                 let startTime = Date.now();
-                if (isContextAware && currentChatId) {
-                    const q = query(collection(db, `chats/${currentChatId}/messages`), orderBy("timestamp", "asc"));
-                    const snap = await getDocs(q);
-                    let rawHistory = [];
-                    snap.forEach(doc => {
-                        const d = doc.data();
-                        if (!d.isExcluded) {
-                            rawHistory.push({ role: d.role === 'bot' ? 'assistant' : 'user', content: d.content });
-                        }
-                    });
-
-                    if (isSummarizationEnabled && rawHistory.length > 6) {
-                        window.showLoading("SUMMARIZING_CONTEXT...");
-                        const toSummarize = rawHistory.slice(0, -4);
-                        const recent = rawHistory.slice(-4);
-                        const summaryPrompt = `SUMMARIZE_CONVERSATION_HISTORY:
-        CONVERSATION_LOG:
-        ${toSummarize.map(h => `${h.role.toUpperCase()}: ${h.content}`).join('\n')}
-
-        INSTRUCTION: Provide a concise technical summary of the exchange above to be used as context for future prompts. Focus on decisions made, core topics discussed, and current status. OUTPUT_ONLY_SUMMARY.`;
-
-                        try {
-                            const summary = await callAIWithFailover(summaryPrompt, [], model, null, []);
-                            history = [
-                                { role: 'user', content: `[SYSTEM_CONTEXT_SUMMARY: ${summary}]` },
-                                ...recent
-                            ];
-                            window.showToast("CONTEXT_COMPRESSED", "info");
-                        } catch (e) {
-                            console.warn("Summarization failed, falling back to full history", e);
-                            history = rawHistory;
-                        }
-                    } else {
-                        history = rawHistory;
-                    }
+                const signal = currentAbortController.signal;
+                let history = isContextAware ? await loadMessageHistory() : [];
+                if (editedMsgId) {                                   // answer the edited message, not whatever came after it
+                    const ei = history.findIndex((h) => h.id === editedMsgId);
+                    if (ei >= 0) history = history.slice(0, ei + 1);
                 }
+                if (!history.length || history[history.length - 1].role !== 'user') history = [...history, { role: 'user', content: text, images: [], files: [] }];
+                history = await applySummarization(history, model, signal);
+                const search = makeSearchState({ text, history, modelValue: model });
+                const system = await buildSystemPrompt(text, history, { signal, search });
+                const ctx = { search };
 
                 window.showLoading("GENERATING_NEW_RESPONSE...");
-                const botMsgHandles = appendMessage('bot', "", userTimestamp + 5, null, false);
+                botMsgHandles = appendMessage('bot', "", userTimestamp + 5, null, false);
 
                 const typingIndicator = document.createElement('div');
                 typingIndicator.id = 'active-typing-indicator';
                 typingIndicator.className = "text-[10px] text-blue-400/60 font-bold mt-2 uppercase tracking-tighter typing-indicator";
                 typingIndicator.innerText = "RE_GENERATING_RESPONSE";
                 botMsgHandles.div.appendChild(typingIndicator);
+                search.onStatus = (m) => { typingIndicator.style.whiteSpace = 'pre-wrap'; typingIndicator.innerText = m; };
 
                 const onUpdate = (fullText) => {
                     window.hideLoading();
@@ -5526,7 +5812,7 @@ ${numerologyText}
                         if (pre) pre.innerText = fullText || "";
                         else botMsgHandles.rawContent.innerText = fullText || "";
                     } else {
-                        botMsgHandles.rawContent.innerHTML = marked.parse(fullText || "");
+                        botMsgHandles.rawContent.innerHTML = renderMarkdown(fullText || "");
                     }
 
                     if (!userHasScrolledUp) {
@@ -5536,17 +5822,23 @@ ${numerologyText}
                     window.renderMermaid();
                 };
 
-                const response = await callAIWithFailover(text, [], model, currentAbortController.signal, history, isStreamingEnabled ? onUpdate : null);
+                const response = await callAIWithFailover(text, [], model, signal, history, isStreamingEnabled ? onUpdate : null, { ctx, system });
                 if (!isStreamingEnabled) onUpdate(response);
+                if (!isRawMode) botMsgHandles.rawContent.innerHTML = renderMarkdown(response);
 
-                const botMsgRef = await addDoc(collection(db, `chats/${currentChatId}/messages`), {
-                    role: 'bot', content: response, timestamp: userTimestamp + 5
-                });
+                const botDoc = { role: 'bot', content: response, timestamp: userTimestamp + 5, modelLabel: ctx.modelUsed || model };
+                if (ctx.payload) botDoc.aiPayload = ctx.payload;
+                const srcs = (ctx.sources || []).filter((x) => x && x.url).slice(0, 12).map((x) => ({ title: String(x.title || '').slice(0, 160), url: x.url }));
+                if (srcs.length) { botDoc.sources = srcs; botDoc.queries = (ctx.queries || []).slice(0, 6).map(String); botDoc.searchMode = ctx.searchMode || 'proxy'; }
+                const botMsgRef = await addDoc(collection(db, `chats/${currentChatId}/messages`), guardDocSize(botDoc));
                 botMsgHandles.div.dataset.msgId = botMsgRef.id;
+                botMsgHandles.div.dataset.finishReason = ctx.finishReason || 'STOP';
+                if (srcs.length) decorateBotMessage(botMsgHandles, { sources: srcs, queries: botDoc.queries });
 
             } catch (err) {
                 if (err.name !== 'AbortError') {
-                    appendMessage('bot', "ERROR_ON_RESUBMIT: " + err.message, Date.now(), null, false);
+                    if (botMsgHandles && !botMsgHandles.div.dataset.msgId) botMsgHandles.div.remove();
+                    showErrorBubble(err);
                 }
             } finally {
                 const indicator = document.getElementById('active-typing-indicator');
@@ -5882,8 +6174,9 @@ ${numerologyText}
                     `;
                     document.getElementById('mic-btn').classList.remove('bg-red-900/40', 'ring-1', 'ring-red-500/50');
                     
-                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-                    const audioFile = new File([audioBlob], "recording.webm", { type: 'audio/webm' });
+                    const recMime = (mediaRecorder && mediaRecorder.mimeType ? mediaRecorder.mimeType : 'audio/webm').split(';')[0] || 'audio/webm';
+                    const audioBlob = new Blob(audioChunks, { type: recMime });
+                    const audioFile = new File([audioBlob], `recording.${AUDIO_EXT[recMime] || 'webm'}`, { type: recMime });
                     
                     // Stop all tracks to release the microphone
                     stream.getTracks().forEach(track => track.stop());
@@ -5914,65 +6207,6 @@ ${numerologyText}
                 console.error(err);
             }
         };
-
-        async function processSTT(audioFile) {
-            const modelValue = document.getElementById('stt-model-select').value;
-            const [provider, modelName] = modelValue.includes(':') ? modelValue.split(':') : ['groq', modelValue];
-            const isGroq = provider.toLowerCase() === 'groq';
-            const keys = isGroq ? config.groqKeys : config.geminiKeys;
-            let keyIndex = isGroq ? currentGroqKeyIndex : currentGeminiKeyIndex;
-
-            if (!keys || keys.length === 0) throw new Error(`NO KEYS CONFIGURED FOR ${provider.toUpperCase()}`);
-
-            for (let i = 0; i < keys.length; i++) {
-                const idx = (keyIndex + i) % keys.length;
-                const currentKey = keys[idx];
-                try {
-                    if (isGroq) {
-                        const formData = new FormData();
-                        formData.append('file', audioFile);
-                        formData.append('model', modelName || 'whisper-large-v3');
-                        
-                        const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
-                            method: 'POST',
-                            headers: { 'Authorization': `Bearer ${currentKey}` },
-                            body: formData
-                        });
-                        if (!res.ok) throw new Error(await res.text());
-                        const data = await res.json();
-                        currentGroqKeyIndex = idx;
-                        updateKeyStatus('groq', currentKey, 'ACTIVE');
-                        return data.text;
-                    } else {
-                        // Gemini STT via multimodal generateContent
-                        const b64 = await fileToBase64(audioFile);
-                        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${currentKey}`;
-                        const res = await fetch(url, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                contents: [{
-                                    parts: [
-                                        { inline_data: { mime_type: "audio/webm", data: b64 } }
-                                    ]
-                                }]
-                            })
-                        });
-                        if (!res.ok) throw new Error(await res.text());
-                        const data = await res.json();
-                        currentGeminiKeyIndex = idx;
-                        updateKeyStatus('gemini', currentKey, 'ACTIVE');
-                        return data.candidates[0].content.parts[0].text;
-                    }
-                } catch (err) {
-                    console.warn(`${provider} STT Key ${idx} failed, trying next...`, err);
-                    let status = 'ERROR';
-                    if (err.message.includes('429')) status = 'RATE_LIMIT';
-                    updateKeyStatus(provider, currentKey, status, err.message, 0);
-                }
-            }
-            throw new Error("All STT API keys failed.");
-        }
 
         // --- UTILS ---
         let panelPrevFocus = null;
@@ -6093,7 +6327,7 @@ ${numerologyText}
             // Collect raw markdown content for .md, clipboard, and PDF HTML generation
             const rawMarkdownParts = chatMessages.map(msgDiv => {
                 const role = msgDiv.dataset.role;
-                const rawContent = msgDiv.getAttribute('data-raw-content') || '';
+                const rawContent = rawWithSources(msgDiv);
                 const timestamp = msgDiv.dataset.timestamp ? new Date(parseInt(msgDiv.dataset.timestamp)).toLocaleString() : 'UNKNOWN_TIMESTAMP';
                 return `### ${role.toUpperCase()} [${timestamp}]\n\n${rawContent}`;
             });
@@ -6143,9 +6377,9 @@ ${numerologyText}
                 const chatContentDiv = document.createElement('div');
                 chatContentDiv.innerHTML = chatMessages.map(msgDiv => {
                     const role = msgDiv.dataset.role;
-                    const rawContent = msgDiv.getAttribute('data-raw-content') || '';
+                    const rawContent = rawWithSources(msgDiv);
                     const timestamp = msgDiv.dataset.timestamp ? new Date(parseInt(msgDiv.dataset.timestamp)).toLocaleString() : 'UNKNOWN_TIMESTAMP';
-                    const renderedHtml = marked.parse(rawContent); // Render raw markdown to HTML
+                    const renderedHtml = renderMarkdown(rawContent); // Render raw markdown to HTML
                     
                     const isUser = role === 'user';
                     return `
@@ -6186,8 +6420,8 @@ ${numerologyText}
 
         window.exportSinglePDF = (messageDiv) => {
             const isUser = messageDiv.dataset.role === 'user';
-            const content = messageDiv.getAttribute('data-raw-content') || ''; // Get raw markdown content
-            const renderedHtml = marked.parse(content); // Render markdown to HTML
+            const content = rawWithSources(messageDiv); // raw markdown + source list
+            const renderedHtml = renderMarkdown(content); // Render markdown to HTML
             const timestamp = messageDiv.dataset.timestamp ? new Date(parseInt(messageDiv.dataset.timestamp)).toLocaleString() : 'UNKNOWN_TIMESTAMP';
 
             const container = document.createElement('div');
@@ -6271,18 +6505,16 @@ ${numerologyText}
             lastBot.appendChild(indicator);
 
             let history = [];
+            let contSystem = null;
             try {
-                const q = query(collection(db, `chats/${currentChatId}/messages`), orderBy("timestamp", "asc"));
-                const snap = await getDocs(q);
-                snap.forEach(d => {
-                    const m = d.data();
-                    if (!m.isExcluded) {
-                        history.push({ role: m.role === 'bot' ? 'assistant' : 'user', content: m.content });
-                    }
-                });
+                history = await loadMessageHistory();
             } catch (e) {
                 console.warn("Continue: history load failed", e);
             }
+            try {
+                const lastUser = [...history].reverse().find((h) => h.role === 'user');
+                contSystem = await buildSystemPrompt(lastUser ? lastUser.content : '', history, { signal: currentAbortController.signal });
+            } catch (e) { console.warn("Continue: system prompt build failed", e); }
 
             if (history.length > 0 && history[history.length - 1].role === 'assistant') {
                 history[history.length - 1].content = existingRaw;
@@ -6335,7 +6567,7 @@ ${numerologyText}
                     const pre = body.querySelector('pre') || body;
                     pre.innerText = merged;
                 } else {
-                    body.innerHTML = marked.parse(merged);
+                    body.innerHTML = renderMarkdown(merged);
                 }
                 const elapsed = Date.now() - startTime;
                 const tokens = Math.ceil(merged.length / 4);
@@ -6353,7 +6585,8 @@ ${numerologyText}
                 const newChunk = await callAIWithFailover(
                     CONTINUE_SENTINEL, [], model,
                     currentAbortController.signal, history,
-                    isStreamingEnabled ? onUpdate : null
+                    isStreamingEnabled ? onUpdate : null,
+                    { system: contSystem, ctx: {} }
                 );
                 if (!isStreamingEnabled) onUpdate(newChunk);
 
@@ -6627,10 +6860,10 @@ ${numerologyText}
                 const titleBtn = document.createElement('button');
                 titleBtn.className = "flex-1 text-left truncate mr-2 text-[11px] focus:outline-none";
                 titleBtn.innerHTML = `
-                    <div class="truncate">${d.isPinned ? '<span class="text-yellow-500 mr-1">★</span>' : ''}${d.title || "Untitled Chat"}</div>
+                    <div class="truncate">${d.isPinned ? '<span class="text-yellow-500 mr-1">★</span>' : ''}${escHtml(d.title || "Untitled Chat")}</div>
                     ${d.tags && d.tags.length > 0 ? `
                         <div class="flex flex-wrap gap-1 mt-1">
-                            ${d.tags.map(tag => `<span class="bg-blue-900/30 text-blue-400 text-[7px] px-1 rounded uppercase border border-blue-500/20 font-bold tracking-tighter">${tag}</span>`).join('')}
+                            ${d.tags.map(tag => `<span class="bg-blue-900/30 text-blue-400 text-[7px] px-1 rounded uppercase border border-blue-500/20 font-bold tracking-tighter">${escHtml(tag)}</span>`).join('')}
                         </div>
                     ` : ''}
                 `;
@@ -6682,6 +6915,18 @@ ${numerologyText}
             }
         }
 
+        // Firestore does not delete sub-collections with their parent: remove the messages first, then the chat.
+        async function deleteChatCascade(chatId) {
+            const msgs = await getDocs(collection(db, `chats/${chatId}/messages`));
+            let batch = writeBatch(db), n = 0;
+            for (const d of msgs.docs) {
+                batch.delete(d.ref);
+                if (++n % 400 === 0) { await batch.commit(); batch = writeBatch(db); }
+            }
+            if (n % 400 !== 0) await batch.commit();
+            await deleteDoc(doc(db, "chats", chatId));
+        }
+
         window.deleteSelectedChats = async () => {
             if (selectedChatIds.size === 0) return;
             window.showCustomModal({
@@ -6691,15 +6936,15 @@ ${numerologyText}
                 confirmClass: 'bg-red-600 hover:bg-red-500',
                 onConfirm: async () => {
                     try {
-                        const batch = writeBatch(db);
-                        selectedChatIds.forEach(id => {
-                            batch.delete(doc(db, "chats", id));
-                            if (currentChatId === id) createNewChat();
-                        });
-                        await batch.commit();
+                        window.showLoading("DELETING_CHATS...");
+                        const ids = [...selectedChatIds];
+                        for (const id of ids) await deleteChatCascade(id);
+                        if (ids.includes(currentChatId)) createNewChat();
+                        window.hideLoading();
                         window.showToast("CHATS_DELETED", "success");
                         toggleSelectionMode();
                     } catch (e) {
+                        window.hideLoading();
                         console.error("Batch delete failed:", e);
                         window.showToast("DELETE_FAILED", "error");
                     }
@@ -6729,9 +6974,15 @@ ${numerologyText}
                 confirmText: 'DELETE',
                 confirmClass: 'bg-red-600 hover:bg-red-500',
                 onConfirm: async () => {
-                    await deleteDoc(doc(db, "chats", id));
-                    window.showToast("CHAT_DELETED", "success");
-                    if (currentChatId === id) createNewChat();
+                    try {
+                        window.showLoading("DELETING_CHAT...");
+                        await deleteChatCascade(id);
+                        window.showToast("CHAT_DELETED", "success");
+                        if (currentChatId === id) createNewChat();
+                    } catch (e) {
+                        console.error("Delete failed:", e);
+                        window.showToast("DELETE_FAILED", "error");
+                    } finally { window.hideLoading(); }
                 }
             });
         };
@@ -6749,14 +7000,13 @@ ${numerologyText}
                     try {
                         const q = query(collection(db, "chats"), where("userId", "==", currentUser.uid));
                         const snapshot = await getDocs(q);
-                        const batch = writeBatch(db);
-                        snapshot.forEach(doc => {
-                            batch.delete(doc.ref);
-                        });
-                        await batch.commit();
+                        window.showLoading("CLEARING_HISTORY...");
+                        for (const c of snapshot.docs) await deleteChatCascade(c.id);
+                        window.hideLoading();
                         window.showToast("HISTORY_CLEARED", "success");
                         createNewChat();
                     } catch (e) {
+                        window.hideLoading();
                         console.error("Delete all failed:", e);
                         window.showToast("DELETE_ALL_FAILED", "error");
                     }
@@ -6876,8 +7126,8 @@ ${numerologyText}
             
             list.innerHTML = tags.map(tag => `
                 <span class="bg-blue-600/20 text-blue-400 text-[8px] px-1.5 py-0.5 rounded flex items-center gap-1 border border-blue-500/30 font-bold">
-                    ${tag.toUpperCase()}
-                    <button onclick="window.removeTag('${chatId}', '${tag}')" class="hover:text-red-500 font-bold transition-colors">×</button>
+                    ${escHtml(String(tag).toUpperCase())}
+                    <button data-chat="${escHtml(chatId)}" data-tag="${escHtml(tag)}" onclick="window.removeTag(this.dataset.chat, this.dataset.tag)" class="hover:text-red-500 font-bold transition-colors">×</button>
                 </span>
             `).join('') || '<span class="text-[8px] text-gray-600 italic uppercase">NO_TAGS_APPLIED</span>';
         }
@@ -6952,7 +7202,12 @@ ${numerologyText}
                 const querySnapshot = await getDocs(q);
                 querySnapshot.forEach((docSnap) => {
                     const data = docSnap.data();
-                    appendMessage(data.role, data.content, data.timestamp, docSnap.id, !!data.isExcluded);
+                    const h = appendMessage(data.role, data.content, data.timestamp, docSnap.id, !!data.isExcluded);
+                    if (data.role === 'user' && Array.isArray(data.images) && data.images.length) renderUserImages(h.div, data.images);
+                    if (data.role === 'bot') {
+                        if (data.aborted) h.div.dataset.finishReason = 'USER_ABORT';
+                        if ((Array.isArray(data.sources) && data.sources.length) || (Array.isArray(data.queries) && data.queries.length)) decorateBotMessage(h, data);
+                    }
                 });
                 updateMinimap();
                 window.refreshContinueVisibility();
@@ -7084,7 +7339,7 @@ ${numerologyText}
                             <div class="relative w-14 h-14 sm:w-16 sm:h-16 bg-gray-900 rounded border border-gray-700 overflow-hidden shadow-lg pointer-events-none">
                                 <img src="${e.target.result}" class="w-full h-full object-cover" alt="Attachment preview">
                                 <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex items-center justify-center pointer-events-auto">
-                                    <button type="button" aria-label="Remove image attachment ${f.name}" class="bg-red-600 text-white rounded-full p-1 remove-btn hover:scale-110 transition-transform focus:ring-2 focus:ring-white outline-none">
+                                    <button type="button" aria-label="Remove image attachment ${escHtml(f.name)}" class="bg-red-600 text-white rounded-full p-1 remove-btn hover:scale-110 transition-transform focus:ring-2 focus:ring-white outline-none">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                     </button>
                                 </div>
@@ -7103,9 +7358,9 @@ ${numerologyText}
                     container.className += ` text-[10px] bg-gray-800 border border-gray-700 p-1 px-2 rounded flex items-center gap-2 h-8 hover:bg-gray-700 transition-colors focus-within:ring-1 focus-within:ring-blue-500 ${isEditable ? 'cursor-pointer' : ''}`;
                     container.title = isEditable ? "CLICK_TO_EDIT // DRAG_TO_REORDER" : f.name + " (DRAG_TO_REORDER)";
                     container.innerHTML = `
-                        <span class="truncate max-w-[120px] text-gray-300 font-mono pointer-events-none">${f.name}</span>
+                        <span class="truncate max-w-[120px] text-gray-300 font-mono pointer-events-none">${escHtml(f.name)}</span>
                         ${isEditable ? '<span class="text-blue-500/50 text-[8px] font-bold pointer-events-none">EDIT</span>' : ''}
-                        <button type="button" aria-label="Remove file attachment ${f.name}" class="text-red-500 hover:text-red-400 focus:outline-none focus:ring-1 focus:ring-red-500 rounded px-1 remove-btn font-bold relative z-10">×</button>
+                        <button type="button" aria-label="Remove file attachment ${escHtml(f.name)}" class="text-red-500 hover:text-red-400 focus:outline-none focus:ring-1 focus:ring-red-500 rounded px-1 remove-btn font-bold relative z-10">×</button>
                     `;
                     
                     if (isEditable) {
