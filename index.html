@@ -3022,7 +3022,7 @@
                         'preferences.streamingEnabled': true,
                         'preferences.bhagawanUvaachMode': false,
                         'preferences.numerologistMode': false,
-                        'preferences.webSearchEnabled': false,
+                        'preferences.webSearchEnabled': true,
                         'preferences.deepResearchEnabled': false,
                         'preferences.searchBackend': 'auto'
                     };
@@ -3039,7 +3039,7 @@
                     userPrefs.rawModeEnabled = false;
                     userPrefs.bhagawanUvaachMode = false;
                     userPrefs.numerologistMode = false;
-                    userPrefs.webSearchEnabled = false;
+                    userPrefs.webSearchEnabled = true;
                     userPrefs.deepResearchEnabled = false;
                     userPrefs.searchBackend = 'auto';
                     window.showToast("PREFERENCES_RESET_TO_DEFAULTS", "success");
@@ -4542,7 +4542,7 @@ Stay with the provided material; if it does not cover a question, say so.`;
         }
 
         // ---------- web search ----------
-        let webSearchEnabled = false, deepResearchEnabled = false, searchBackend = 'auto';
+        let webSearchEnabled = true, deepResearchEnabled = false, searchBackend = 'auto';
 
         function makeSearchState({ text, history, modelValue }) {
             return {
