@@ -880,8 +880,8 @@
                                 </div>
                                 <div class="flex items-center justify-between p-2 hover:bg-gray-800/50 rounded transition-colors cursor-pointer" onclick="toggleWebSearch()">
                                     <span class="text-[10px] text-cyan-300 font-bold uppercase">WEB_SEARCH</span>
-                                    <button id="websearch-toggle" class="relative inline-flex h-4 w-8 items-center rounded-full bg-gray-700 transition-colors focus:outline-none" role="switch" aria-checked="false" aria-label="Web search" onclick="event.stopPropagation(); toggleWebSearch();">
-                                        <span id="websearch-dot" class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform translate-x-1"></span>
+                                    <button id="websearch-toggle" class="relative inline-flex h-4 w-8 items-center rounded-full bg-blue-600 transition-colors focus:outline-none" role="switch" aria-checked="true" aria-label="Web search" onclick="event.stopPropagation(); toggleWebSearch();">
+                                        <span id="websearch-dot" class="inline-block h-3 w-3 transform rounded-full bg-white transition-transform translate-x-4"></span>
                                     </button>
                                 </div>
                                 <div class="flex items-center justify-between p-2 hover:bg-gray-800/50 rounded transition-colors cursor-pointer" onclick="toggleDeepResearch()">
@@ -2975,7 +2975,7 @@
             window.toggleRawMode(false);
             window.toggleBhagawanUvaach(false);
             window.toggleNumerologistMode(false);
-            window.toggleWebSearch(false);
+            window.toggleWebSearch(true);
             window.toggleDeepResearch(false);
             window.setSearchBackend('auto', true);
 
@@ -4031,7 +4031,7 @@
             }
 
             // Load web-search preferences
-            window.toggleWebSearch(userPrefs.webSearchEnabled === true);
+            window.toggleWebSearch(userPrefs.webSearchEnabled !== false);
             window.toggleDeepResearch(userPrefs.deepResearchEnabled === true);
             window.setSearchBackend(userPrefs.searchBackend || 'auto', true);
 
@@ -4543,6 +4543,7 @@ Stay with the provided material; if it does not cover a question, say so.`;
 
         // ---------- web search ----------
         let webSearchEnabled = true, deepResearchEnabled = false, searchBackend = 'auto';
+        document.addEventListener('DOMContentLoaded', () => paintSwitch('websearch', webSearchEnabled));
 
         function makeSearchState({ text, history, modelValue }) {
             return {
