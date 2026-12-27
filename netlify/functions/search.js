@@ -23,7 +23,7 @@ const dns = require('dns');
 const net = require('net');
 const zlib = require('zlib');
 
-const FIREBASE_API_KEY = process.env.FIREBASE_API_KEY || 'AIzaSyB_2SivXvzam33aOyAxAD1S259mYKbS0zs'; // public web key from index.html
+const FIREBASE_API_KEY = process.env.FIREBASE_API_KEY || 'AIzaSyDuEEWBKT36nYYfdekxODXJM8bysGGE9CM'; // public web key from index.html
 const REQUIRE_AUTH = String(process.env.SEARCH_REQUIRE_AUTH || 'true').toLowerCase() !== 'false';
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 RawCoreAI/1.0';
 
